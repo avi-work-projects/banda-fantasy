@@ -1,0 +1,2477 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101014" />
+    <title>Banda · Calculadora fantasy</title>
+    <style>* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #162e28;
+  --forest: #163f34;
+  --leaf: #c9ec8c;
+  --line: #dbe0d6;
+  --muted: #56675e;
+  --paper: #f3f4ee;
+  --card: #fffefa;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    15px/1.45 "Inter",
+    "Segoe UI",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+body {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+header {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.bar,
+main {
+  max-width: 1120px;
+  margin: auto;
+  padding-inline: 32px;
+}
+.bar {
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -1.5px;
+  text-decoration: none;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.brand span {
+  color: var(--muted);
+  font-size: 14px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.brandmark {
+  display: inline-block;
+  width: 28px;
+  height: 26px;
+  transform: skew(-16deg);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--forest) 0 6px,
+    transparent 6px 10px
+  );
+  border-block: 3px solid var(--forest);
+}
+nav,
+.switch {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #edf0e7;
+}
+nav a,
+.switch label {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  padding: 6px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+nav a[aria-current="page"],
+.switch label:has(:checked) {
+  background: var(--card);
+  color: var(--forest);
+  box-shadow: 0 1px 4px #213a251c;
+}
+main {
+  padding-bottom: 40px;
+}
+.heading,
+.panel-title,
+.actions,
+.saved-line,
+.player-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.heading {
+  margin: 31px 0 19px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(29px, 3.2vw, 44px);
+  letter-spacing: -0.052em;
+  line-height: 1.1;
+  font-weight: 680;
+}
+h2 {
+  font-size: 21px;
+  letter-spacing: -0.035em;
+  font-weight: 660;
+}
+h3 {
+  font-size: 16px;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: var(--ink);
+}
+button,
+select {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 610;
+}
+button:hover,
+select:hover {
+  border-color: #829781;
+}
+button:active {
+  transform: translateY(1px);
+}
+button.primary {
+  background: var(--forest);
+  color: white;
+  border-color: var(--forest);
+}
+button.primary:hover {
+  background: #245144;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.hero {
+  background: var(--forest);
+  color: white;
+  border-radius: 17px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 25px 32px;
+  min-height: 168px;
+}
+.hero-content {
+  position: relative;
+}
+.hero-content > span {
+  font-size: 14px;
+  font-weight: 580;
+  color: #e0ecd6;
+}
+.hero output {
+  display: block;
+  font-size: clamp(38px, 5.2vw, 65px);
+  font-weight: 600;
+  letter-spacing: -0.065em;
+  line-height: 1.18;
+  color: #e5f7c5;
+  margin: 4px 0 10px;
+}
+.hero-detail {
+  font-size: 14px;
+  color: #e1edde;
+}
+.pitch {
+  position: absolute;
+  z-index: -1;
+  width: 43%;
+  height: 210%;
+  right: -5%;
+  top: -41%;
+  border: 1.5px solid #87ac7d55;
+  transform: rotate(-16deg);
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 12.5%,
+    #d0ffb208 12.5% 25%
+  );
+  border-radius: 5px;
+}
+.pitch:before,
+.pitch:after,
+.pitch i,
+.pitch i:after {
+  content: "";
+  position: absolute;
+}
+.pitch:before {
+  left: 50%;
+  height: 100%;
+  border-left: 1.5px solid #87ac7d66;
+}
+.pitch:after {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 33%;
+  aspect-ratio: 1;
+  border: 1.5px solid #87ac7d66;
+  border-radius: 50%;
+}
+.pitch i {
+  border: 1.5px solid #87ac7d77;
+  right: -1px;
+  top: 22%;
+  width: 18%;
+  height: 56%;
+}
+.pitch i:after {
+  right: 0;
+  top: 27%;
+  width: 39%;
+  height: 46%;
+  border: 1.5px solid #87ac7d77;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.9fr) minmax(320px, 1.3fr);
+  gap: 18px;
+  align-items: start;
+}
+.layout.equal {
+  grid-template-columns: 1fr 1fr;
+}
+article {
+  min-width: 0;
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 20px 23px;
+}
+.panel-title {
+  margin-bottom: 16px;
+}
+.symbol {
+  font-size: 22px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  background: #ecf1df;
+  border-radius: 8px;
+}
+label,
+legend {
+  font-size: 13px;
+  font-weight: 610;
+}
+label {
+  display: block;
+}
+article > label,
+.pair,
+fieldset {
+  margin-top: 13px;
+}
+input:not([type="radio"]) {
+  width: 100%;
+  padding: 8px 10px;
+  min-height: 38px;
+  border-radius: 7px;
+  border: 1px solid #cdd5c9;
+  background: #fff;
+  color: var(--ink);
+  margin-top: 4px;
+}
+input:focus,
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #638334;
+  outline-offset: 2px;
+}
+.pair,
+.player-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.switch label {
+  position: relative;
+  flex: 1;
+  text-align: center;
+  padding: 6px 3px;
+  font-size: 13px;
+}
+.switch label:focus-within {
+  outline: 2px solid #638334;
+}
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+fieldset {
+  padding: 0;
+  border: none;
+  margin-inline: 0;
+}
+legend {
+  margin-bottom: 5px;
+}
+.inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.inline select {
+  padding: 5px 8px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+}
+tr {
+  border-bottom: 1px solid #e5e8df;
+}
+tr:last-child {
+  border-bottom: 0;
+}
+th,
+td {
+  padding: 10px 8px;
+  text-align: right;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 580;
+}
+tbody tr:first-child {
+  background: #eaf2db;
+}
+tbody td:nth-child(2) {
+  font-weight: 650;
+}
+td small {
+  font-size: 11px;
+  color: #465f3b;
+  padding-left: 6px;
+}
+.muted,
+details,
+p.note {
+  font-size: 13px;
+  color: var(--muted);
+}
+details {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 11px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details p {
+  margin-top: 7px;
+}
+.saved-line,
+.player {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.saved-line:first-child,
+.player:first-child {
+  border-top: 0;
+}
+.saved-line strong,
+.saved-line small {
+  display: block;
+}
+.actions {
+  justify-content: flex-end;
+}
+.result {
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  margin: 7px 0;
+}
+.plan-list {
+  padding-left: 20px;
+}
+.plan-list li + li {
+  margin-top: 6px;
+}
+.player-grid {
+  grid-template-columns: 1.3fr repeat(3, 1fr);
+  margin: 8px 0;
+}
+.player-top button,
+.saved-line button {
+  font-size: 13px;
+}
+.decision-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.decision-stat strong {
+  font-size: 36px;
+  color: var(--forest);
+  letter-spacing: -0.05em;
+}
+.player-top strong {
+  overflow-wrap: anywhere;
+}
+#feedback:empty {
+  display: none;
+}
+#feedback {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--forest);
+  color: white;
+  padding: 9px 16px;
+  border-radius: 9px;
+  z-index: 3;
+}
+dialog {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  min-width: min(340px, 90vw);
+  color: var(--ink);
+  background: var(--card);
+}
+dialog label {
+  margin: 15px 0;
+}
+dialog::backdrop {
+  background: #10251c66;
+}
+@media (max-width: 760px) {
+  .bar,
+  main {
+    padding-inline: 16px;
+  }
+  .bar {
+    height: 58px;
+  }
+  .heading {
+    margin: 23px 0 14px;
+  }
+  .layout,
+  .layout.equal {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .hero {
+    padding: 21px;
+    min-height: 145px;
+  }
+  .pitch {
+    right: -10%;
+    opacity: 0.65;
+  }
+  article {
+    margin-top: 12px;
+    padding: 17px;
+  }
+  .player-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .brand span {
+    display: none;
+  }
+  .heading button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .panel-title {
+    flex-wrap: wrap;
+  }
+  th,
+  td {
+    padding: 9px 4px;
+  }
+  .inline {
+    font-size: 12px;
+  }
+  .hero-detail {
+    max-width: 85%;
+  }
+  nav a {
+    padding: 6px 12px;
+  }
+  h2 {
+    font-size: 19px;
+  }
+}
+@media (max-width: 380px) {
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .saved-line,
+  .player-top {
+    flex-wrap: wrap;
+  }
+  .hero output {
+    font-size: 35px;
+  }
+}
+
+.field {
+  margin-top: 13px;
+  min-width: 0;
+}
+.pair .field {
+  margin-top: 0;
+}
+#team-equivalent,
+#date-help,
+#league-cut,
+#week-progress,
+#league-table small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.stepper,
+.amount-action {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  margin-top: 4px;
+}
+.stepper input:not([type="radio"]),
+.amount-action input:not([type="radio"]) {
+  margin: 0;
+  min-width: 0;
+}
+.stepper input {
+  text-align: center;
+  appearance: textfield;
+}
+.stepper input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.stepper button {
+  min-width: 40px;
+  padding: 5px;
+  font-size: 20px;
+  background: #edf2e5;
+}
+.amount-action button {
+  white-space: nowrap;
+}
+input.negative:not([type="radio"]) {
+  color: #a52c2a;
+  background: #fff4f2;
+  border-color: #c7827d;
+}
+input[data-money] {
+  font-variant-numeric: tabular-nums;
+}
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+#week-panel {
+  scroll-margin-top: 1rem;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+#league-table td {
+  font-weight: 450;
+  text-align: right;
+}
+#league-table td:nth-child(2),
+#league-table th:nth-child(2) {
+  text-align: left;
+}
+#league-table td:last-child {
+  font-weight: 720;
+}
+#league-table td:first-child {
+  text-align: left;
+}
+#league-table .outside {
+  color: var(--muted);
+}
+#league-bonus {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--forest);
+}
+.file-button {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.file-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-button:focus-within {
+  outline: 2px solid var(--forest);
+}
+@media (max-width: 480px) {
+  .bar {
+    padding-inline: 10px;
+    gap: 4px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 5px;
+  }
+  .brandmark {
+    width: 18px;
+    height: 20px;
+  }
+  nav a {
+    padding: 7px 8px;
+    font-size: 13px;
+  }
+  #league-table td,
+  #league-table th {
+    font-size: 12px;
+    padding: 8px 3px;
+  }
+  #paralela article {
+    padding: 15px 10px;
+  }
+}
+
+.hero output.negative {
+  color: #ffd0c9;
+}
+
+.money-shortcut {
+  min-width: 0;
+  position: relative;
+}
+.money-shortcut button {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 5px;
+  font-size: 11px;
+  background: #eff3e8;
+  opacity: 0;
+  pointer-events: none;
+}
+.money-shortcut:focus-within button,
+.money-shortcut:hover button {
+  opacity: 1;
+  pointer-events: auto;
+}
+.money-shortcut:focus-within input,
+.money-shortcut:hover input {
+  padding-right: 53px;
+}
+#sale-dialog .money-shortcut label {
+  margin-bottom: 0;
+}
+#sale-dialog .money-shortcut {
+  margin-bottom: 15px;
+}
+
+@font-face{font-family:"Barlow Condensed";src:url("assets/BarlowCondensed-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+:root{--forest:#134b3c;--ink:#15191b;--line:#d9e1dc;--muted:#52615c;--paper:#f0f3f1;--card:#fff;--mint:#17d487;--charcoal:#101014}
+header{background:var(--charcoal);border-bottom:3px solid var(--mint)}
+.bar{height:68px}.brand{font:700 32px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.02em;color:white;text-transform:uppercase}.brand span{color:#a2b3af;text-transform:none;font:500 13px/1 "Segoe UI",sans-serif}
+.brandmark{background:repeating-linear-gradient(90deg,var(--mint) 0 6px,transparent 6px 10px);border-color:var(--mint)}
+nav{background:#242a2c}nav a{color:#d0d9d6}nav a[aria-current="page"]{background:var(--mint);color:#071d15}
+h1,h2,.hero output,.chance strong{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700}
+h1{font-size:clamp(36px,4vw,54px);letter-spacing:-.025em;text-transform:uppercase}h2{font-size:26px;letter-spacing:-.015em}
+.hero{background:linear-gradient(107deg,#101417 0%,#132521 59%,#12533f 100%);border-radius:12px;border-left:5px solid var(--mint)}
+.hero-content>span{font-size:12px;color:#96e9be;letter-spacing:.085em;text-transform:uppercase}.hero output{font-size:clamp(46px,6vw,76px);letter-spacing:-.025em;color:#fff;line-height:1.05}.hero-detail{color:#e1efe7}
+.pitch{height:132%;width:42%;right:-3%;top:-17%;transform:perspective(480px) rotateY(-12deg) rotate(-11deg);border:2px solid #b0edc888;background:repeating-linear-gradient(90deg,#1e754433 0 12.5%,#6ad79b24 12.5% 25%);box-shadow:0 0 0 10px #70df9211}
+.pitch i:before{content:"";position:absolute;right:100%;top:40%;width:35%;height:22%;border:1px solid #b3f6d88c;border-radius:100% 0 0 100%}
+.pitch:after{border-color:#a2e8bf9c}.pitch:before{border-color:#a2e8bf99}
+button.primary{background:#08744e;border-color:#08744e;color:white}button.primary:hover{background:#065b3e}
+article{border-radius:12px;box-shadow:0 2px 7px #141d1710}
+thead{background:#f6f8f7}tbody tr:first-child{background:#e8f8ee}
+small,.chart-value{color:var(--muted)}
+input.positive:not([type=radio]){color:#087443;border-color:#75bb96;background:#f0faf4}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.chips button{min-height:36px;padding:5px 11px}.chips button[aria-pressed=true]{background:#133a2e;border-color:#133a2e;color:white}
+#league-table td{white-space:nowrap}#league-table th{white-space:nowrap}#league-table td[data-rank="1"]{background:#b9eac9}#league-table td[data-rank="2"]{background:#d0edcc}#league-table td[data-rank="3"]{background:#e2edce}#league-table td[data-rank="4"]{background:#eff1d7}#league-table td[data-rank="5"]{background:#f9f2d6}
+#frequency td{padding:7px;text-align:center}#frequency td:first-child{text-align:left}
+#chart-host{margin-top:16px}.chart-scroll{overflow-x:auto}.chart-scroll svg{display:block;width:100%;max-height:360px}.chart-scroll text{font-size:11px;fill:#40554b}.chart-value{display:block;min-height:20px;font-size:13px;margin-top:6px}
+.chart-legend button{border-left:5px solid var(--series);font-size:12px}.chart-legend button[aria-pressed=true]{background:white;color:#202d26;border-color:var(--line);border-left-color:var(--series)}.chart-legend button[aria-pressed=false]{opacity:.65;text-decoration:line-through}
+.rank-bar{display:grid;grid-template-columns:minmax(65px,1fr) 3fr minmax(40px,auto);align-items:center;gap:10px;margin:7px 0}.rank-bar strong{text-align:right}.bar-track{display:flex;height:13px;background:#edf0ed;border-radius:3px;overflow:hidden}.bar-track .base{background:#146649}.bar-track .extra{background:#77daa0}
+.chance{border-radius:9px;background:#10291f;color:white;padding:13px 15px}.chance strong{font-size:34px;color:#80efae}.chance progress{width:100%;height:6px;accent-color:#17d487;display:block;margin-top:5px}.trade-list{list-style:none;padding:0}.trade-action{display:grid;grid-template-columns:85px 1fr auto;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:9px 0}.trade-action>span{padding:3px 6px;font-size:12px;text-align:center;border-radius:4px;font-weight:650}.trade-action.sell>span{background:#d8f5e4;color:#08683e}.trade-action.wait>span{background:#fff1cf;color:#765112}.trade-action>b{font-size:13px}.trade-totals{display:flex;gap:18px;flex-wrap:wrap}.trade-totals small,.trade-totals b{display:block}
+@media(max-width:600px){.pitch{width:40%;right:-9%}.trade-action{grid-template-columns:80px 1fr}.trade-action>b{grid-column:2}.chart-legend{gap:4px}.chart-legend button{min-height:32px}.hero-content{max-width:78%}#league-cut{font-size:12px}}
+</style>
+    
+    
+    
+    
+    
+    
+  <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/icon-192.png"><link rel="apple-touch-icon" href="./assets/icon-192.png"></head>
+  <body>
+    <header>
+      <div class="bar">
+        <a class="brand" href="#jornada"
+          ><i class="brandmark" aria-hidden="true"></i>Banda<span>
+            / Fantasy</span
+          ></a
+        >
+        <nav aria-label="Calculadora">
+          <a href="#jornada">Jornada</a><a href="#mercado">Mercado</a
+          ><a href="#paralela">Paralela</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section id="jornada">
+        <div class="heading">
+          <h1>Balance de jornada</h1>
+          <button id="save" class="primary">＋ Guardar escenario</button>
+        </div>
+        <div class="hero">
+          <div class="pitch" aria-hidden="true"><i></i></div>
+          <div class="hero-content">
+            <span>Ganancia neta estimada</span><output id="net"></output>
+            <div class="hero-detail" id="breakdown"></div>
+          </div>
+        </div>
+        <div class="layout">
+          <article>
+            <div class="panel-title">
+              <h2>Tu previsión</h2>
+              <span class="symbol" aria-hidden="true">±</span>
+            </div>
+            <div class="pair">
+              <label
+                >Jornada<input id="week" type="number" min="1" max="38"
+              /></label>
+              <div class="field">
+                <label for="points">Puntos Mister</label>
+                <div class="stepper">
+                  <button
+                    data-step="points"
+                    data-delta="-1"
+                    aria-label="Restar un punto"
+                  >
+                    −</button
+                  ><input
+                    id="points"
+                    type="number"
+                    min="-1000"
+                    max="1000"
+                  /><button
+                    data-step="points"
+                    data-delta="1"
+                    aria-label="Sumar un punto"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="ideal">Jugadores en el once ideal</label>
+              <div class="stepper">
+                <button
+                  data-step="ideal"
+                  data-delta="-1"
+                  aria-label="Restar un jugador"
+                >
+                  −</button
+                ><input id="ideal" type="number" min="0" max="11" /><button
+                  data-step="ideal"
+                  data-delta="1"
+                  aria-label="Sumar un jugador"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <fieldset>
+              <legend>Salarios</legend>
+              <div class="switch">
+                <label
+                  ><input type="radio" name="mode" value="salary" />Importe
+                  directo</label
+                ><label
+                  ><input type="radio" name="mode" value="team" />Valor de
+                  plantilla</label
+                >
+              </div>
+            </fieldset>
+            <div id="salary-label" class="field">
+              <label for="salary">Salario de la jornada (€)</label>
+              <div class="amount-action">
+                <input
+                  id="salary"
+                  type="text"
+                  inputmode="numeric"
+                  data-money
+                /><button
+                  id="multiply"
+                  aria-label="Multiplicar salario por mil"
+                >
+                  ×1.000
+                </button>
+              </div>
+            </div>
+            <div id="team-label" class="field">
+              <label for="teamValue">Valor de plantilla (miles de €)</label
+              ><input
+                id="teamValue"
+                type="text"
+                inputmode="decimal"
+                data-money
+                data-scale="1000"
+                aria-describedby="team-equivalent"
+              /><small id="team-equivalent"></small>
+            </div>
+            <details>
+              <summary>Reglas de la liga</summary>
+              <p>
+                1.500.000 € fijos · 160.000 €/punto · 450.000 € por jugador en
+                el once ideal. Salarios del 5 % de la plantilla al cierre.
+              </p>
+            </details>
+          </article>
+          <article>
+            <div class="panel-title">
+              <h2>Simulación por puntos</h2>
+              <label class="inline"
+                >Margen
+                <select id="margin">
+                  <option value="3">+3 pts</option>
+                  <option value="5">+5 pts</option>
+                  <option value="10">+10 pts</option>
+                  <option value="15">+15 pts</option>
+                </select></label
+              >
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Puntos</th>
+                  <th>Neto de jornada</th>
+                  <th>Diferencia</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </article>
+        </div>
+        <article id="saved-panel">
+          <div class="panel-title">
+            <h2>Escenarios guardados</h2>
+            <span class="muted">En este dispositivo</span>
+          </div>
+          <div id="saved"></div>
+        </article>
+      </section>
+      <section id="mercado" hidden>
+        <div class="heading"><h1>Plan de mercado</h1></div>
+        <div class="hero">
+          <div class="pitch" aria-hidden="true"><i></i></div>
+          <div class="hero-content">
+            <span>Saldo tras el fichaje y las ventas registradas</span
+            ><output id="cash"></output>
+            <div class="hero-detail" id="horizon"></div>
+          </div>
+        </div>
+        <div class="layout">
+          <article>
+            <h2>Tu operación</h2>
+            <div class="pair">
+              <label
+                >Saldo antes de ventas (€)<input
+                  id="balance"
+                  type="text"
+                  data-money
+                  data-signed
+                  inputmode="text" /></label
+              ><label
+                >Fichaje pendiente (€)<input
+                  id="purchase"
+                  type="text"
+                  data-money
+                  inputmode="numeric"
+              /></label>
+            </div>
+            <fieldset>
+              <legend>Próximas ofertas</legend>
+              <div class="switch">
+                <label
+                  ><input type="radio" name="clockMode" value="count" />Por
+                  ciclos</label
+                ><label
+                  ><input type="radio" name="clockMode" value="date" />Hasta una
+                  fecha</label
+                >
+              </div>
+            </fieldset>
+            <label id="count-label"
+              >Ciclos restantes<input
+                id="count"
+                type="number"
+                min="0"
+                max="60" /></label
+            ><label id="date-label"
+              >Necesito estar en positivo el… (hora local)<input
+                id="deadline"
+                type="datetime-local"
+                aria-describedby="date-help" /><small id="date-help"></small
+            ></label>
+            <details>
+              <summary>Horario y probabilidades</summary>
+              <p>
+                Ofertas a las 05:00 y 17:00 (UTC+1). Cobro inmediato. El modelo
+                supone once porcentajes equiprobables del −5 % al +5 % y ofertas
+                independientes. La variación diaria se prorratea por el tiempo
+                hasta cada oferta. Para grupos comparamos estrategias con hasta
+                2.048 simulaciones y priorizamos llegar al 90 % de probabilidad
+                de saldo positivo.
+              </p>
+            </details>
+          </article>
+          <article id="decision-panel">
+            <div class="panel-title">
+              <h2>Jugada recomendada</h2>
+              <span class="symbol" aria-hidden="true">↗</span>
+            </div>
+            <div id="decision" aria-live="polite"></div>
+          </article>
+        </div>
+        <article>
+          <div class="panel-title">
+            <h2>Jugadores en venta</h2>
+            <button id="add">＋ Añadir jugador</button>
+          </div>
+          <div id="players"></div>
+        </article>
+        <div class="layout equal">
+          <article>
+            <h2>Quedar en positivo hoy</h2>
+            <div id="safe"></div>
+          </article>
+          <article>
+            <h2>Máximo posible al cierre</h2>
+            <div id="maximum"></div>
+          </article>
+        </div>
+      </section>
+      <section id="paralela" hidden>
+        <div class="heading">
+          <h1>Liga paralela</h1>
+          <button id="enter-week" class="primary">＋ Introducir jornada</button>
+        </div>
+        <div class="hero league-hero"><div class="pitch" aria-hidden="true"><i></i></div><div class="hero-content"><span>Líder de la paralela</span><output id="leader-name">—</output><div class="hero-detail" id="leader-total"></div></div></div>
+        <article>
+          <div class="panel-title">
+            <div>
+              <h2>Clasificación general</h2>
+              <small id="league-cut"></small>
+            </div>
+            <label class="inline"
+              ><input id="league-bonus" type="checkbox" checked /> Bonus de
+              cierre</label
+            >
+          </div>
+          <div id="league-table" aria-label="Clasificación general, desliza para ver todas las columnas" tabindex="0" class="table-scroll"></div>
+        </article>
+        <article><div class="panel-title"><h2>Jornada a jornada</h2><button id="edit-week">Editar puntos</button></div><div id="week-tabs" class="chips" aria-label="Jornadas disponibles"></div><div id="week-detail" class="table-scroll"></div><div id="week-conflict"></div></article>
+        <article id="week-panel" hidden><div class="panel-title"><h2 id="week-title">Editar jornada</h2><label class="inline">Jornada <select id="league-week"></select></label></div>
+          <form id="week-form">
+            <div id="week-fields" class="week-grid"></div>
+            <div class="actions">
+              <span id="week-progress" role="status"></span
+              ><button class="primary" type="submit">Guardar jornada</button>
+            </div>
+          </form>
+        </article>
+        <article><div class="panel-title"><h2>Evolución de la liga</h2><label class="inline">Puntos <select id="chart-metric"><option value="parallel">Paralela</option><option value="mister">Mister</option></select></label></div>
+<label>Gráfica <select id="chart-kind"><option value="total">Clasificación y bonus</option><option value="weekly">Puntos por jornada</option><option value="cumulative">Puntos acumulados</option><option value="weeklyPlace">Puesto en cada jornada de Mister</option><option value="place">Posición acumulada sin bonus</option><option value="close">Posición si la liga acabase en esa jornada</option></select></label>
+<div id="chart-host"></div></article>
+<article><h2>Frecuencia de puestos en Mister</h2><div id="frequency" class="table-scroll"></div></article>
+<details><summary>Nombres de los equipos</summary><label class="file-button">Configurar alias<input id="alias-file" type="file" accept=".json,application/json"></label><p class="note">Se guardan en este dispositivo. Las puntuaciones se actualizan desde la web.</p></details>
+<p id="league-status" class="note" role="status"></p>
+      </section>
+      <p id="feedback" role="status"></p>
+    </main>
+    <dialog id="save-dialog">
+      <form method="dialog">
+        <h2>Guardar escenario</h2>
+        <label
+          >Nombre<input id="scenario-name" required maxlength="70"
+        /></label>
+        <div class="actions">
+          <button value="cancel" formnovalidate>Cancelar</button
+          ><button class="primary" value="ok">Guardar</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="sale-dialog">
+      <form method="dialog">
+        <h2 id="sale-title">Registrar venta</h2>
+        <label
+          >Precio final (€)<input
+            id="sale-price"
+            type="text"
+            data-money
+            inputmode="numeric"
+            required
+        /></label>
+        <div class="actions">
+          <button value="cancel" formnovalidate>Cancelar</button
+          ><button class="primary" value="ok">Registrar venta</button>
+        </div>
+      </form>
+    </dialog>
+  <script>/* Pure calculations. All monetary values are whole euros. */
+(function () {
+  "use strict";
+  const rules = Object.freeze({
+    fixed: 1500000,
+    point: 160000,
+    ideal: 450000,
+    wages: 0.05,
+  });
+  const DAY = 86400000;
+  const HALF_DAY = DAY / 2;
+  function roundIncome(settings) {
+    const { points, ideal, salary, teamValue, mode, margin } = settings;
+    const wages =
+      mode === "team" ? Math.round(teamValue * rules.wages) : salary;
+    const gross = rules.fixed + points * rules.point + ideal * rules.ideal;
+    const net = gross - wages;
+    const rows = Array.from({ length: margin + 1 }, (_, i) => ({
+      points: points + i,
+      net: net + i * rules.point,
+    }));
+    return { gross, wages, net, rows };
+  }
+  // Official schedule is expressed in UTC+1. Slots exactly at the deadline are excluded.
+  function nextSlot(time) {
+    const anchor = 4 * 3600000;
+    return anchor + (Math.floor((time - anchor) / HALF_DAY) + 1) * HALF_DAY;
+  }
+  function deadlineFromCount(now, count) {
+    return count ? nextSlot(now) + (count - 1) * HALF_DAY + 1 : nextSlot(now);
+  }
+  function slotsUntil(now, deadline) {
+    const slots = [];
+    for (let t = nextSlot(now); t < deadline; t += HALF_DAY) slots.push(t);
+    return slots;
+  }
+  function activeOffer(player, now) {
+    return player.offer > 0 && player.offerUntil > now ? player.offer : 0;
+  }
+  // Model independent, equiprobable integer premiums. A rejected offer expires.
+  function offers(value) {
+    return Array.from({ length: 11 }, (_, i) =>
+      Math.round((value * (95 + i)) / 100),
+    );
+  }
+  function distribution(player, now, slots, strategy, target) {
+    const today = activeOffer(player, now);
+    const grids = slots.map((t) =>
+      offers(
+        Math.max(
+          0,
+          player.value + (player.daily * (t - (player.asOf ?? now))) / DAY,
+        ),
+      ),
+    );
+    const peak = Math.max(today, ...grids.map((g) => g[10]));
+    const peakChance =
+      today === peak
+        ? 1
+        : 1 -
+          grids.reduce(
+            (miss, g) => miss * (1 - g.filter((n) => n === peak).length / 11),
+            1,
+          );
+    // Backwards induction: compare the current bid with the value of continuing.
+    // The target policy maximises P(sale >= target), then expected proceeds on ties.
+    const accept = [];
+    let futureMean = 0,
+      futureChance = 0;
+    function take(price) {
+      if (strategy === "target") {
+        const success = Number(price >= target);
+        if (success !== futureChance) return success > futureChance;
+      }
+      return price >= futureMean;
+    }
+    for (let i = grids.length - 1; i >= 0; i--) {
+      const choices = grids[i].map((p) => i === grids.length - 1 || take(p));
+      const mean =
+        grids[i].reduce((sum, p, j) => sum + (choices[j] ? p : futureMean), 0) /
+        11;
+      const chance =
+        grids[i].reduce(
+          (sum, p, j) =>
+            sum + (choices[j] ? Number(p >= target) : futureChance),
+          0,
+        ) / 11;
+      accept[i] = choices;
+      futureMean = mean;
+      futureChance = Math.min(1, chance);
+    }
+    const sellNow = Boolean(today && (!slots.length || take(today)));
+    const mass = new Map();
+    let remaining = 1;
+    if (sellNow || !slots.length) mass.set(today, 1);
+    else {
+      grids.forEach((grid, i) => {
+        const unit = remaining / 11;
+        grid.forEach((price, j) => {
+          if (accept[i][j]) mass.set(price, (mass.get(price) || 0) + unit);
+        });
+        remaining *= (11 - accept[i].filter(Boolean).length) / 11;
+      });
+    }
+    const outcomes = [...mass]
+      .filter(([, weight]) => weight > 0)
+      .sort((a, b) => a[0] - b[0]);
+    let cumulative = 0;
+    const cdf = outcomes.map(([price, weight]) => [
+      price,
+      (cumulative += weight),
+    ]);
+    const mean = outcomes.reduce((s, [p, w]) => s + p * w, 0);
+    const variance = outcomes.reduce((s, [p, w]) => s + w * (p - mean) ** 2, 0);
+    const nextThreshold = grids.length
+      ? grids[0].find((_, j) => accept[0][j])
+      : undefined;
+    return {
+      mean,
+      variance,
+      cdf,
+      low: outcomes[0][0],
+      high: outcomes.at(-1)[0],
+      peak,
+      peakChance,
+      sellNow,
+      nextThreshold,
+    };
+  }
+  function sample(cdf, uniform) {
+    let lo = 0,
+      hi = cdf.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (cdf[mid][1] < uniform) lo = mid + 1;
+      else hi = mid;
+    }
+    return cdf[lo][0];
+  }
+  function market(state, now = Date.now()) {
+    const slots = slotsUntil(now, state.deadline);
+    const sold = state.players.filter((p) => p.sold > 0);
+    const players = state.players
+      .filter((p) => !p.sold && p.value > 0)
+      .map((p) => (now >= state.deadline ? { ...p, offer: 0 } : p));
+    const balance =
+      state.balance - state.purchase + sold.reduce((sum, p) => sum + p.sold, 0);
+    const target = 1 - balance;
+    let current = balance > 0 ? { ids: [], total: balance, value: 0 } : null;
+    const policies = players.map((p) => distribution(p, now, slots, "gain", 0));
+    const max = balance + policies.reduce((s, p) => s + p.peak, 0);
+    const peakChance = policies.reduce((s, p) => s * p.peakChance, 1);
+    const alternatives = [];
+    function visit(
+      start,
+      ids,
+      totalValue,
+      offerSum,
+      allHaveOffers,
+      upper,
+      mean,
+      variance,
+      lower,
+    ) {
+      if (ids.length) {
+        if (
+          allHaveOffers &&
+          balance + offerSum > 0 &&
+          (!current ||
+            ids.length < current.ids.length ||
+            (ids.length === current.ids.length && totalValue < current.value))
+        ) {
+          current = {
+            ids: [...ids],
+            total: balance + offerSum,
+            value: totalValue,
+          };
+        }
+        if (upper >= target && target > 0) {
+          const z = (mean - target) / Math.max(1, Math.sqrt(variance));
+          alternatives.push({
+            ids: [...ids],
+            totalValue,
+            gain: mean - totalValue,
+            z,
+            certain: lower >= target,
+          });
+        }
+      }
+      for (let i = start; i < players.length; i++) {
+        const p = players[i],
+          d = policies[i],
+          bid = activeOffer(p, now);
+        ids.push(i);
+        visit(
+          i + 1,
+          ids,
+          totalValue + p.value,
+          offerSum + bid,
+          allHaveOffers && bid > 0,
+          upper + d.peak,
+          mean + d.mean,
+          variance + d.variance,
+          lower + d.low,
+        );
+        ids.pop();
+      }
+    }
+    visit(0, [], 0, 0, true, 0, 0, 0, 0);
+    // Screen large rosters by gain, safety and number sold, then evaluate finalists.
+    let shortlist = alternatives;
+    if (alternatives.length > 96) {
+      const by = (compare) => [...alternatives].sort(compare).slice(0, 32);
+      shortlist = [
+        ...new Set([
+          ...by((a, b) => b.gain - a.gain),
+          ...by((a, b) => b.z - a.z || b.gain - a.gain),
+          ...by((a, b) => a.ids.length - b.ids.length || b.z - a.z),
+        ]),
+      ];
+    }
+    const trials = 2048;
+    let seed = 7654321;
+    const uniforms = players.map(() =>
+      Float64Array.from({ length: trials }, () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return (seed + 0.5) / 4294967296;
+      }),
+    );
+    let best = null;
+    const threshold = 0.9;
+    function better(a, b) {
+      if (!b) return true;
+      if (a.chance >= threshold !== b.chance >= threshold)
+        return a.chance >= threshold;
+      if (a.chance < threshold && a.chance !== b.chance)
+        return a.chance > b.chance;
+      return (
+        a.gain > b.gain || (a.gain === b.gain && a.ids.length < b.ids.length)
+      );
+    }
+    for (const option of shortlist) {
+      for (const strategy of ["gain", "target"]) {
+        const ds = option.ids.map((i) =>
+          strategy === "gain"
+            ? policies[i]
+            : distribution(
+                players[i],
+                now,
+                slots,
+                strategy,
+                Math.ceil((target * players[i].value) / option.totalValue),
+              ),
+        );
+        const mean = ds.reduce((s, d) => s + d.mean, 0);
+        let chance = 0;
+        if (ds.reduce((s, d) => s + d.low, 0) >= target) chance = 1;
+        else if (ds.length === 1) {
+          for (const [price, cumulative] of ds[0].cdf) {
+            if (price >= target) break;
+            chance = cumulative;
+          }
+          chance = 1 - chance;
+        } else if (ds.reduce((s, d) => s + d.high, 0) >= target) {
+          let hits = 0;
+          for (let k = 0; k < trials; k++) {
+            let amount = 0;
+            ds.forEach((d, j) => {
+              amount += sample(d.cdf, uniforms[option.ids[j]][k]);
+            });
+            if (amount >= target) hits++;
+          }
+          chance = hits / trials;
+        }
+        const plan = {
+          ids: option.ids,
+          decisions: ds,
+          chance,
+          gain: mean - option.totalValue,
+          expected: balance + mean,
+        };
+        if (better(plan, best)) best = plan;
+      }
+    }
+    return {
+      balance,
+      current,
+      max,
+      peakChance,
+      players,
+      slots,
+      best,
+      policies,
+    };
+  }
+  const api = {
+    rules,
+    roundIncome,
+    nextSlot,
+    deadlineFromCount,
+    slotsUntil,
+    activeOffer,
+    market,
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else globalThis.MisterEngine = api;
+})();
+</script>
+<script>/* Locale-aware entry. Stored amounts always use whole euros. */
+(() => {
+  const grouping = new Intl.NumberFormat("es-ES", {
+    useGrouping: "always",
+    maximumFractionDigits: 3,
+  });
+  function display(euros, scale = 1) {
+    return grouping.format(euros / scale);
+  }
+  function read(text, scale = 1) {
+    const raw = text
+      .trim()
+      .replace(/[.\s€]/g, "")
+      .replace("−", "-");
+    const pattern = scale === 1000 ? /^[+-]?\d+(,\d{0,3})?$/ : /^[+-]?\d+$/;
+    if (!pattern.test(raw)) return null;
+    const n = Math.round(Number(raw.replace(",", ".")) * scale);
+    return Number.isSafeInteger(n) ? n : null;
+  }
+  function write(el, n) {
+    el.value = n == null ? "" : display(n, Number(el.dataset.scale) || 1);
+    el.classList.toggle("positive",el.dataset.field==="daily" && n>0);
+    el.classList.toggle("negative", n < 0);
+    el.setCustomValidity("");
+  }
+  function format(el) {
+    const scale = Number(el.dataset.scale) || 1,
+      input = el.value;
+    const n = read(input, scale);
+    const empty = input === "",
+      sign = input === "-" && el.hasAttribute("data-signed");
+    const ok =
+      n !== null &&
+      (n >= 0 || el.hasAttribute("data-signed")) &&
+      (!el.required || n > 0);
+    el.setCustomValidity(
+      ok || empty || (sign && !el.required)
+        ? ""
+        : "Introduce un importe válido.",
+    );
+    el.classList.toggle("positive",el.dataset.field==="daily" && n>0);
+    el.classList.toggle("negative", n < 0 || sign);
+    if (!ok) return empty ? 0 : null;
+    const caret = el.selectionStart ?? input.length;
+    const right = input.slice(caret).replace(/[.\s€]/g, "").length;
+    let formatted = display(n, scale);
+    if (scale === 1000 && input.includes(","))
+      formatted = formatted.split(",")[0] + "," + input.split(",")[1];
+    if (input.startsWith("+") && n >= 0) formatted = "+" + formatted;
+    if (input === formatted) return n;
+    el.value = formatted;
+    let pos = formatted.length,
+      remaining = right;
+    while (pos > 0 && remaining > 0) {
+      pos--;
+      if (formatted[pos] !== ".") remaining--;
+    }
+    el.setSelectionRange(pos, pos);
+    return n;
+  }
+  document.addEventListener("beforeinput", (e) => {
+    const el = e.target;
+    if (!el.matches?.("[data-money]") || el.selectionStart !== el.selectionEnd)
+      return;
+    const i = el.selectionStart;
+    if (e.inputType === "deleteContentBackward" && el.value[i - 1] === ".")
+      el.setSelectionRange(i - 1, i - 1);
+    if (e.inputType === "deleteContentForward" && el.value[i] === ".")
+      el.setSelectionRange(i + 1, i + 1);
+  });
+  document.addEventListener(
+    "input",
+    (e) => {
+      if (e.target.matches?.("[data-money]")) format(e.target);
+    },
+    true,
+  );
+  // Keep the shortcut beside its field; the button is outside the input's label.
+  function shortcuts(host) {
+    for (const input of host.querySelectorAll("input[data-money]")) {
+      if (
+        input.id === "salary" ||
+        input.dataset.scale ||
+        input.closest(".money-shortcut")
+      )
+        continue;
+      const label = input.closest("label");
+      if (!label) continue;
+      const wrap = document.createElement("div"),
+        button = document.createElement("button");
+      wrap.className = "money-shortcut";
+      label.before(wrap);
+      wrap.append(label, button);
+      button.type = "button";
+      button.textContent = "×1.000";
+      button.setAttribute(
+        "aria-label",
+        "Multiplicar por mil · " + label.textContent.trim(),
+      );
+      button.onclick = () => {
+        const current = read(input.value);
+        if (
+          current === null ||
+          !input.validity.valid ||
+          !Number.isSafeInteger(current * 1000)
+        )
+          return;
+        write(input, current * 1000);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.focus();
+      };
+    }
+  }
+  window.BandaAmounts = { display, read, write, shortcuts };
+})();
+</script>
+<script>(function () {
+  "use strict";
+  const int = Number.isSafeInteger;
+  function valid(data) {
+    if (
+      !data ||
+      data.version !== 1 ||
+      !Array.isArray(data.members) ||
+      !Array.isArray(data.rounds) ||
+      !Number.isFinite(data.bonusStep) ||
+      data.bonusStep < 0
+    )
+      return false;
+    const n = data.members.length;
+    if (
+      n < 2 ||
+      n > 100 ||
+      data.members.some(
+        (p) =>
+          !p ||
+          typeof p.name !== "string" ||
+          !p.name.trim() ||
+          typeof p.eligible !== "boolean",
+      ) ||
+      new Set(data.members.map((p) => p.name)).size !== n
+    )
+      return false;
+    if (
+      !data.rounds.length ||
+      data.rounds.length > 38 ||
+      new Set(data.rounds.map((r) => r?.week)).size !== data.rounds.length
+    )
+      return false;
+    if (
+      !data.rounds.every(
+        (r) =>
+          r &&
+          int(r.week) &&
+          r.week >= 1 &&
+          r.week <= 38 &&
+          Array.isArray(r.points) &&
+          r.points.length === n &&
+          r.points.every((v) => int(v) && Math.abs(v) <= 10000),
+      )
+    )
+      return false;
+    if (
+      data.officialOrder != null &&
+      !(
+        Array.isArray(data.officialOrder) &&
+        data.officialOrder.length === n &&
+        new Set(data.officialOrder).size === n &&
+        data.officialOrder.every((x) => int(x) && x >= 1 && x <= n)
+      )
+    )
+      return false;
+    return true;
+  }
+  function weekly(scores) {
+    return scores.map(
+      (score) =>
+        scores.length -
+        scores.filter((x) => x > score).length -
+        (scores.filter((x) => x === score).length - 1) / 2,
+    );
+  }
+  function standings(data, withBonus) {
+    const rows = data.members.map((p, index) => ({
+      ...p,
+      index,
+      mister: 0,
+      parallel: 0,
+      bonus: 0,
+    }));
+    for (const round of data.rounds) {
+      const relative = weekly(round.points);
+      rows.forEach((row, i) => {
+        row.mister += round.points[i];
+        row.parallel += relative[i];
+      });
+    }
+    const eligible = rows.filter((p) => p.eligible);
+    for (const row of eligible) {
+      const higher = eligible.filter((p) => p.mister > row.mister).length;
+      const equal = eligible.filter((p) => p.mister === row.mister);
+      const offset = data.officialOrder
+        ? equal.filter(
+            (p) => data.officialOrder[p.index] < data.officialOrder[row.index],
+          ).length
+        : (equal.length - 1) / 2;
+      row.bonus = (eligible.length - higher - offset) * data.bonusStep;
+    }
+    rows.forEach(
+      (row) => (row.total = row.parallel + (withBonus ? row.bonus : 0)),
+    );
+    rows.sort(
+      (a, b) =>
+        Number(b.eligible) - Number(a.eligible) ||
+        b.total - a.total ||
+        b.mister - a.mister ||
+        a.index - b.index,
+    );
+    rows.forEach((row, i) => {
+      if (!row.eligible) {
+        row.rank = null;
+        return;
+      }
+      const prev = rows[i - 1];
+      row.rank =
+        prev && prev.total === row.total && prev.mister === row.mister
+          ? prev.rank
+          : i + 1;
+    });
+    return rows;
+  }
+  function setRound(data, week, points) {
+    const prev = data.rounds.find((r) => r.week === week);
+    if (prev && prev.points.every((x, i) => x === points[i])) return data;
+    const rounds = data.rounds
+      .filter((r) => r.week !== week)
+      .concat({ week, points: [...points] })
+      .sort((a, b) => a.week - b.week);
+    const updated = { ...data, rounds, officialOrder: null };
+    if (!valid(updated))
+      throw Error("Comprueba los puntos de todos los participantes.");
+    return updated;
+  }
+  const api = { valid, weekly, standings, setRound };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else window.BandaLeague = api;
+})();
+</script>
+<script>globalThis.BandaLeagueSeed=null;</script>
+<script>(() => {
+ const id="banda.league."+location.pathname.replace(/index\.html$/,"");
+ const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const load=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
+ const write=(key,v)=>localStorage.setItem(key,JSON.stringify(v));
+ let source=window.BandaLeagueSeed??null,remote=location.protocol!=="file:"&&!source;
+ function aliases(config){
+    if(config?.format!=="banda-alias-v1"||!source||!source.members.every((m,i)=>typeof config.names[m.id??("T"+String(i+1).padStart(2,"0"))]==="string"))throw Error("Este archivo no corresponde a los equipos de la liga.");
+    write(id+".names",config.names);
+ }
+ function names(){return load(id+".names",{});}
+ function edits(){return load(id+".edits",{});}
+ function compatible(edit,base){return equal(edit.members,base.members.map(m=>m.name));}
+ function effective(){
+   if(!source)return null;
+   const rounds=new Map(source.rounds.map(r=>[r.week,{...r}]));let manual=false;
+   for(const [wk,e] of Object.entries(edits())){
+     if(!compatible(e,source))continue;
+     const week=Number(wk),r=rounds.get(week);
+     if(equal(e.points,r?.points))continue;
+     if(r&&!equal(e.base,r.points)){rounds.set(week,{...r,conflict:true});continue;}
+     rounds.set(week,{week,points:e.points,manual:true});manual=true;
+   }
+   const labels=names();
+   const members=source.members.map((p,i)=>({...p,name:labels[p.id??("T"+String(i+1).padStart(2,"0"))]??p.name}));
+   return {...source,members,rounds:[...rounds.values()].sort((a,b)=>a.week-b.week),officialOrder:manual?null:source.officialOrder};
+ }
+ function apply(week,points,expected){
+   const data=effective(),prev=data.rounds.find(r=>r.week===week);
+   if(!equal(prev?.points??null,expected))throw Error("La jornada ha cambiado. Vuelve a abrirla antes de guardar.");
+   BandaLeague.setRound(data,week,points);
+   const saved=edits(),base=source.rounds.find(r=>r.week===week)?.points??null;
+   if(equal(points,base))delete saved[week];
+   else saved[week]={members:source.members.map(p=>p.name),points,base};
+   write(id+".edits",saved);
+ }
+ function migrate(){
+   if(!source||load(id+".migrated",false))return;
+   const old=load("banda.league.v1",null),saved=edits();
+   if(BandaLeague.valid(old)&&equal(old.members,source.members)){
+     for(const r of old.rounds){const original=source.rounds.find(x=>x.week===r.week)?.points??null;
+       if(!equal(original,r.points)&&!saved[r.week])saved[r.week]={members:source.members.map(p=>p.name),points:r.points,base:original?undefined:null};
+     }
+     write(id+".edits",saved);
+   }
+   write(id+".migrated",true);
+ }
+ function reconcile(){
+   const saved=edits();let changed=false;
+   for(const r of source.rounds){if(saved[r.week]&&compatible(saved[r.week],source)&&equal(saved[r.week].points,r.points)){delete saved[r.week];changed=true;}}
+   if(changed)write(id+".edits",saved);
+ }
+ async function init(){
+   let status="";
+   if(remote){
+     let payload;
+     try{
+       const url=new URL("liga.json",document.baseURI);url.searchParams.set("v",Date.now());
+       const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw Error("Sin conexión");
+       payload=await res.json();const parsed=payload;
+       if(!BandaLeague.valid(parsed))throw Error("La versión publicada no es válida.");
+       source=parsed;write(id+".cache",payload);
+     }catch(e){
+       const cache=load(id+".cache",null);
+       if(cache){try{source=cache;status="Última versión disponible en este dispositivo.";}catch{}}
+       if(!source)status="No se pudo descargar la clasificación. Comprueba la conexión y refresca.";
+     }
+   }
+   if(source){migrate();reconcile();}
+   return status;
+ }
+ window.BandaLive={init,effective,apply,aliases,override:week=>edits()[week]?.points};
+})();
+</script>
+<script>(function(){
+  const league=typeof module==="object"?require("./league.js"):window.BandaLeague;
+  function ranks(values,secondary=values){
+    return values.map((score,i)=>1+values.filter((s,j)=>s>score || (s===score && secondary[j]>secondary[i])).length);
+  }
+  function analyse(data,bonus=true,metric="parallel"){
+    const rounds=[...data.rounds].sort((a,b)=>a.week-b.week);
+    const members=data.members,n=members.length;
+    const sums=Array(n).fill(0), raw=Array(n).fill(0);
+    const frequencies=members.map(()=>Array(n).fill(0));
+    const series={weekly:[],cumulative:[],place:[],weeklyPlace:[],close:[]};
+    const history=[];
+    for(const round of rounds){
+      const relative=league.weekly(round.points),positions=round.ranks??ranks(round.points);
+      const values=metric==="mister"?round.points:relative;
+      round.points.forEach((v,i)=>{raw[i]+=v;sums[i]+=values[i];frequencies[i][positions[i]-1]++;});
+      series.weekly.push([...values]);series.cumulative.push([...sums]);
+      series.place.push(ranks(sums,metric==="mister"?sums:raw));
+      series.weeklyPlace.push(positions);
+      history.push(round);
+      const snapshot={...data,rounds:history,officialOrder:history.length===rounds.length?data.officialOrder:null};
+      const closing=league.standings(snapshot,true);
+      series.close.push(members.map((_,i)=>closing.find(p=>p.index===i).rank));
+    }
+    const rows=league.standings(data,bonus);
+    const prizes=data.prizes??[70,50,30,20,10];
+    for(const row of rows){
+      row.peak=Math.max(...rounds.map(r=>r.points[row.index]));
+      row.peakWeeks=rounds.filter(r=>r.points[row.index]===row.peak).map(r=>r.week);
+      const count=rows.filter(p=>p.eligible&&p.rank===row.rank).length;
+      row.prize=row.eligible?prizes.slice(row.rank-1,row.rank-1+count).reduce((a,b)=>a+b,0)/count:0;
+      row.recordPrize=0;
+    }
+    const record=Math.max(...rows.filter(p=>p.eligible).map(p=>p.peak));
+    const leaders=rows.filter(p=>p.eligible&&p.peak===record);
+    const pending=leaders.length>1&&leaders.some(p=>!data.recordMoments?.[p.index] || data.recordMoments[p.index].score!==record);
+    const earliest=pending?null:Math.min(...leaders.map(p=>data.recordMoments?.[p.index]?.time??Infinity));
+    const winners=leaders.length===1||pending?leaders:leaders.filter(p=>data.recordMoments[p.index].time===earliest);
+    for(const p of winners)p.recordPrize=pending?null:(data.recordPrize??20)/winners.length;
+    return {rounds,series,frequencies,rows,record,leaders};
+  }
+  const api={analyse,ranks};
+  if(typeof module==="object")module.exports=api;else window.BandaStats=api;
+})();
+</script>
+<script>(() => {
+ const palette=["#12684e","#9841a5","#b15705","#1766ab","#9c3e44","#5558a8","#087b8f","#887420","#71452d","#4b6572"];
+ const format=v=>v.toLocaleString("es-ES",{maximumFractionDigits:2});
+ const hidden=new Set();
+ function node(tag,text){const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;}
+ function svg(tag,attrs){const n=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;}
+ function draw(data,stats,metric,bonus){
+   const host=document.getElementById("chart-host"),kind=document.getElementById("chart-kind").value;
+   host.replaceChildren();
+   if(kind==="total"){
+     const max=Math.max(1,...stats.rows.map(r=>metric==="mister"?r.mister:r.total));
+     for(const r of stats.rows){
+       const base=metric==="mister"?r.mister:r.parallel,extra=metric==="parallel"&&bonus?r.bonus:0;
+       const line=node("div");line.className="rank-bar";
+       const track=node("div");track.className="bar-track";
+       for(const [amount,cls] of [[base,"base"],[extra,"extra"]]){const bar=node("i");bar.className=cls;bar.style.width=Math.max(0,100*amount/max)+"%";track.append(bar);}
+       line.append(node("span",r.name),track,node("strong",format(base+extra)));host.append(line);
+     }
+     if(metric==="parallel"&&bonus)host.append(node("small","Verde oscuro · Paralela　 Verde claro · Bonus de cierre"));
+     return;
+   }
+   const series=stats.series[kind],weeks=stats.rounds.map(r=>r.week);
+   const ranking=["weeklyPlace","place","close"].includes(kind);
+   const available=data.members.map((p,i)=>({...p,i})).filter(p=>kind!=="close"||p.eligible);
+   const shown=available.filter(p=>!hidden.has(p.name));
+   const vals=series.flatMap(row=>shown.map(p=>row[p.i])).filter(Number.isFinite);
+   const min=ranking?1:Math.min(0,...vals),max=ranking?available.length:Math.max(1,...vals);
+   const width=Math.max(330,Math.min(1700,weeks.length*49+60)),height=226,L=36,R=18,T=14,B=32;
+   const x=i=>L+(weeks.length===1?.5:i/(weeks.length-1))*(width-L-R);
+   const y=v=>T+(ranking?(v-min):(max-v))/Math.max(1,max-min)*(height-T-B);
+   const chart=svg("svg",{viewBox:"0 0 "+width+" "+height,role:"img","aria-label":document.querySelector("#chart-kind option:checked").textContent});chart.style.minWidth=width+"px";
+   const label=(a,b,text,anchor)=>{const n=svg("text",{x:a,y:b,"text-anchor":anchor});n.textContent=text;chart.append(n);};
+   const ticks=ranking?Array.from({length:max},(_,i)=>i+1):[...new Set(Array.from({length:5},(_,i)=>Math.round(min+(max-min)*i/4)))];
+   for(const v of ticks){chart.append(svg("line",{x1:L,y1:y(v),x2:width-R,y2:y(v),stroke:"#dce4da"}));label(L-7,y(v)+4,format(v),"end");}
+   weeks.forEach((w,i)=>label(x(i),height-9,"J"+w,"middle"));
+   const readout=node("output","Toca un punto para ver su valor.");readout.className="chart-value";
+   for(const p of shown){
+     const color=palette[p.i%palette.length];
+     chart.append(svg("polyline",{points:series.map((r,i)=>x(i)+","+y(r[p.i])).join(" "),fill:"none",stroke:color,"stroke-width":2.2}));
+     series.forEach((r,i)=>{
+       const value=r[p.i],caption=p.name+" · J"+weeks[i]+" · "+format(value)+(ranking?".º":" pts");
+       const mark=svg("circle",{cx:x(i),cy:y(value),r:4,fill:color,stroke:"white","stroke-width":1,tabindex:0,"aria-label":caption});
+       const title=svg("title",{});title.textContent=caption;mark.append(title);
+       for(const e of ["focus","pointerenter","click"])mark.addEventListener(e,()=>readout.textContent=caption);
+       chart.append(mark);
+     });
+   }
+   const scroll=node("div");scroll.className="chart-scroll";scroll.append(chart);host.append(scroll,readout);
+   const legend=node("div");legend.className="chips chart-legend";
+   for(const p of available){const btn=node("button",p.name);btn.style.setProperty("--series",palette[p.i%palette.length]);btn.setAttribute("aria-pressed",!hidden.has(p.name));
+     btn.onclick=()=>{if(hidden.has(p.name))hidden.delete(p.name);else hidden.add(p.name);draw(data,stats,metric,bonus);};legend.append(btn);}
+   host.append(legend);
+ }
+ window.BandaCharts={draw};
+})();
+</script>
+<script>(() => {
+ const $=id=>document.getElementById(id), live=BandaLive;
+ const fmt=n=>n.toLocaleString("es-ES",{useGrouping:"always",maximumFractionDigits:2});
+ const money=n=>n===null?"Pendiente":fmt(n)+" €";
+ const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
+ let active=null,edit=null,baseline=null,ready=false;
+ const msg=text=>$("league-status").textContent=text;
+ const init=live.init().then(status=>{ready=true;msg(status);draw();}).catch(()=>msg("No se pudo cargar la liga."));
+ function table(host,head,rows){
+   const t=el("table");const tr=t.createTHead().insertRow();head.forEach(x=>tr.append(el("th",x)));
+   const body=t.createTBody();for(const cells of rows){const r=body.insertRow();for(const v of cells)r.append(el("td",v));}
+   host.replaceChildren(t);return body;
+ }
+ function draftKey(week){return "banda.league.draft2."+week;}
+ function draft(week){try{return JSON.parse(localStorage.getItem(draftKey(week)));}catch{return null;}}
+ function readBonus(){return localStorage.getItem("banda.league.v1.bonus")!=="false";}
+ function draw(){
+   if(!ready)return;
+   const d=live.effective();if(!d)return;
+   const bonus=readBonus(),metric=$("chart-metric").value;
+   $("league-bonus").checked=bonus;
+   const stats=BandaStats.analyse(d,bonus,metric),last=stats.rounds.at(-1).week;
+   $("league-cut").textContent=stats.rounds.length+" jornadas · Hasta J"+last+(d.updated?" · Mister "+d.updated.split("-").reverse().join("/"):"");
+   const leader=stats.rows[0];$("leader-name").textContent=stats.rows.filter(r=>r.rank===1).map(r=>r.name).join(" · ");
+   $("leader-total").textContent=fmt(leader.total)+" puntos · J"+last+(bonus?" · Con bonus de cierre":" · Sin bonus de cierre");
+   const rows=table($("league-table"),["Puesto","Equipo","Mister","Paralela","Bonus","Total","Premio liga","Máx. en una jornada","Récord €","Total premios"],stats.rows.map(p=>[
+     p.rank?p.rank+".º":"—",p.name,fmt(p.mister),fmt(p.parallel),bonus?fmt(p.bonus):"—",fmt(p.total),money(p.prize),fmt(p.peak)+" ("+p.peakWeeks.map(w=>"J"+w).join(", ")+")",money(p.recordPrize),money(p.recordPrize===null?null:p.prize+p.recordPrize)]));
+   stats.rows.forEach((p,i)=>{const row=rows.rows[i];if(!p.eligible)row.classList.add("outside");
+     for(const [col,prop] of [[2,"mister"],[3,"parallel"],[5,"total"],[7,"peak"]]){
+       const rank=1+stats.rows.filter(v=>v[prop]>p[prop]).length;
+       if(rank<=5){row.cells[col].dataset.rank=rank;row.cells[col].title=rank+".º en esta columna";}
+     }
+   });
+   const best=stats.leaders.map(p=>p.name+" ("+p.peakWeeks.map(w=>"J"+w).join(", ")+")").join(" · ");
+   $("league-table").append(el("small","Récord elegible · "+stats.record+" puntos · "+best+(stats.leaders.some(p=>p.recordPrize===null)?" · Premio pendiente del momento real del récord.":"")));
+   if(!stats.rounds.some(r=>r.week===active))active=last;
+   const tabs=$("week-tabs");tabs.replaceChildren();
+   for(const r of stats.rounds){const b=el("button","J"+r.week);b.setAttribute("aria-pressed",r.week===active);b.onclick=()=>{active=r.week;draw();};tabs.append(b);}
+   const r=d.rounds.find(r=>r.week===active),rank=r.ranks??BandaStats.ranks(r.points),rel=BandaLeague.weekly(r.points);
+   const order=d.members.map((p,i)=>({...p,i})).sort((a,b)=>rank[a.i]-rank[b.i]);
+   table($("week-detail"),["Puesto","J"+active,"Mister","Paralela"],order.map(p=>[rank[p.i]+".º",p.name,fmt(r.points[p.i]),fmt(rel[p.i])]));
+   const info=$("week-conflict");info.replaceChildren();
+   if(r.manual)info.append(el("small","Puntos editados en este dispositivo."));
+   if(r.conflict){info.append(el("small","Mister ha publicado otros puntos. Se muestra la versión oficial. "));const b=el("button","Revisar mi corrección");b.onclick=()=>open(active,live.override(active));info.append(b);}
+   const freq=table($("frequency"),["Equipo",...d.members.map((_,i)=>(i+1)+".º")],stats.rows.map(p=>[p.name,...stats.frequencies[p.index]]));
+   stats.rows.forEach((p,i)=>{const v=stats.frequencies[p.index],max=Math.max(...v);
+     v.forEach((n,j)=>{freq.rows[i].cells[j+1].style.backgroundColor="hsl("+(48+80*n/Math.max(1,max))+" 45% "+(94-19*n/Math.max(1,max))+"%)";});});
+   BandaCharts.draw(d,stats,metric,bonus);
+ }
+ function open(week,values){
+   const d=live.effective();if(!d)return;
+   const r=d.rounds.find(r=>r.week===week);baseline=r?.points??null;edit=week;
+   $("week-panel").hidden=false;$("week-title").textContent=(r?"Editar":"Añadir")+" J"+week;
+   const select=$("league-week");select.replaceChildren();
+   for(let i=1;i<=38;i++){const opt=el("option","J"+i+(d.rounds.some(r=>r.week===i)?" · guardada":""));opt.value=i;select.append(opt);}select.value=week;
+   const old=draft(week),legacyKey="banda.league.v1.draft."+JSON.stringify(d.members.map(p=>p.name))+"."+week;
+   let legacy;try{legacy=JSON.parse(localStorage.getItem(legacyKey));}catch{}
+   const scores=values??(old && JSON.stringify(old.base)===JSON.stringify(baseline)?old.points:null)??(Array.isArray(legacy)?legacy:null)??baseline??[];
+   const host=$("week-fields");host.replaceChildren();
+   d.members.forEach((p,i)=>{const label=el("label",p.name),input=el("input");Object.assign(input,{type:"number",min:-10000,max:10000,step:1,required:true,placeholder:"Puntos",value:scores[i]??""});label.append(input);host.append(label);});
+   progress(false);$("week-panel").scrollIntoView({block:"center",behavior:"smooth"});
+ }
+ const inputs=()=>[...$("week-fields").querySelectorAll("input")];
+ function progress(save){const vals=inputs().map(n=>n.value!==""&&n.validity.valid?n.valueAsNumber:null);if(save)localStorage.setItem(draftKey(edit),JSON.stringify({base:baseline,points:vals}));$("week-progress").textContent=vals.filter(x=>x!==null).length+" de "+vals.length;}
+ $("week-fields").oninput=()=>progress(true);
+ $("league-week").onchange=e=>open(Number(e.target.value));
+ $("enter-week").onclick=()=>{const d=live.effective();if(!d)return;open(Math.min(38,Math.max(...d.rounds.map(r=>r.week))+1));};
+ $("edit-week").onclick=()=>open(active);
+ $("week-form").onsubmit=e=>{e.preventDefault();try{
+    live.apply(edit,inputs().map(x=>x.valueAsNumber),baseline);localStorage.removeItem(draftKey(edit));localStorage.removeItem("banda.league.v1.draft."+JSON.stringify(live.effective().members.map(p=>p.name))+"."+edit);active=edit;$("week-panel").hidden=true;edit=null;draw();$("week-tabs").scrollIntoView({block:"center"});msg("Jornada guardada en este dispositivo.");
+   }catch(e){msg(e.message);}};
+ $("league-bonus").onchange=e=>{localStorage.setItem("banda.league.v1.bonus",e.target.checked);draw();};
+ $("alias-file").onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>20000)throw Error("Archivo demasiado grande.");live.aliases(JSON.parse(await f.text()));draw();msg("Alias configurados.");}catch(err){msg(err.message);}finally{e.target.value="";}};
+ $("chart-kind").onchange=$("chart-metric").onchange=draw;
+ window.addEventListener("storage",()=>{if(!$("paralela").hidden)draw();});
+ window.BandaLeagueUI={show:()=>{if(ready)draw();else init.then(draw);}};
+})();
+</script>
+<script>(() => {
+  "use strict";
+  const E = MisterEngine;
+  const money = BandaAmounts;
+  const $ = (id) => document.getElementById(id);
+  const fmt = new Intl.NumberFormat("es-ES", {
+    useGrouping: "always",
+    maximumFractionDigits: 0,
+  });
+  const euro = (n) => fmt.format(Math.round(n)) + " €";
+  const pct = (n) =>
+    n > 0 && n < 0.001
+      ? "<0,1 %"
+      : n < 1 && n > 0.999
+        ? ">99,9 %"
+        : (100 * n).toLocaleString("es-ES", { maximumFractionDigits: 1 }) +
+          " %";
+  const escape = (text) =>
+    String(text).replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
+  const uid = () => crypto.randomUUID();
+  const key = "banda.fantasy.v1";
+  const fresh = () => ({
+    round: {
+      week: 14,
+      points: 55,
+      ideal: 2,
+      salary: 4000000,
+      teamValue: 80000000,
+      mode: "salary",
+      margin: 5,
+    },
+    market: {
+      balance: 0,
+      purchase: 0,
+      clockMode: "count",
+      deadline: E.deadlineFromCount(Date.now(), 5),
+      players: [],
+    },
+    saved: [],
+  });
+  let state = fresh();
+  let noticeTimer;
+  function notice(text) {
+    $("feedback").textContent = text;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => ($("feedback").textContent = ""), 3600);
+  }
+  try {
+    const stored = JSON.parse(localStorage.getItem(key));
+    if (
+      stored &&
+      stored.round &&
+      stored.market &&
+      Array.isArray(stored.market.players) &&
+      Array.isArray(stored.saved)
+    )
+      state = stored;
+  } catch {
+    notice("No se pudo leer el guardado local.");
+  }
+  function persist() {
+    try {
+      localStorage.setItem(key, JSON.stringify(state));
+    } catch {
+      notice("El navegador no permite guardar en este dispositivo.");
+      return false;
+    }
+    return true;
+  }
+  function numeric(id, read, write, after) {
+    const field = $(id);
+    const isMoney = field.hasAttribute("data-money");
+    const scale = Number(field.dataset.scale) || 1;
+    function setValue() {
+      if (isMoney) money.write(field, read());
+      else field.value = read();
+    }
+    setValue();
+    field.addEventListener("input", () => {
+      if (!field.validity.valid) return;
+      const value = isMoney
+        ? field.value === ""
+          ? 0
+          : money.read(field.value, scale)
+        : field.valueAsNumber;
+      if (value === null || !Number.isFinite(value)) return;
+      write(value);
+      persist();
+      after();
+    });
+    field.addEventListener("change", () => {
+      if (field.value === "" || field.value === "-" || !field.validity.valid) {
+        setValue();
+        notice("Revisa el valor del campo.");
+      }
+    });
+  }
+  function radios(name, value) {
+    document
+      .querySelectorAll('input[name="' + name + '"]')
+      .forEach((el) => (el.checked = el.value === value));
+  }
+  function selectView() {
+    const view = ["#mercado", "#paralela"].includes(location.hash)
+      ? location.hash.slice(1)
+      : "jornada";
+    for (const name of ["mercado", "jornada", "paralela"]) {
+      $(name).hidden = name !== view;
+      const link = document.querySelector('nav a[href="#' + name + '"]');
+      if (name === view) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    if (view === "mercado") renderMarket();
+    if (view === "paralela") BandaLeagueUI.show();
+  }
+  window.addEventListener("hashchange", selectView);
+  function roundResults() {
+    const r = state.round,
+      calc = E.roundIncome(r);
+    $("net").textContent = euro(calc.net);
+    $("net").classList.toggle("negative", calc.net < 0);
+    $("team-equivalent").textContent = "Equivale a " + euro(r.teamValue);
+    $("multiply").disabled =
+      r.salary === 0 || !Number.isSafeInteger(r.salary * 1000);
+    document.querySelectorAll("[data-step]").forEach((button) => {
+      const field = $(button.dataset.step),
+        next = r[field.id] + Number(button.dataset.delta);
+      button.disabled = next < Number(field.min) || next > Number(field.max);
+    });
+    $("breakdown").textContent =
+      euro(calc.gross) +
+      " de ingresos   ·   " +
+      euro(calc.wages) +
+      " de salarios";
+    $("salary-label").hidden = r.mode !== "salary";
+    $("team-label").hidden = r.mode !== "team";
+    $("rows").innerHTML = calc.rows
+      .map(
+        (row, i) =>
+          "<tr><td>" +
+          row.points +
+          (i === 0 ? "<small>Base</small>" : "") +
+          "</td><td>" +
+          euro(row.net) +
+          "</td><td>" +
+          (i ? "+" + euro(row.net - calc.net) : "—") +
+          "</td></tr>",
+      )
+      .join("");
+  }
+  function syncRound() {
+    for (const field of [
+      "week",
+      "points",
+      "ideal",
+      "salary",
+      "teamValue",
+      "margin",
+    ])
+      if ($(field).hasAttribute("data-money"))
+        money.write($(field), state.round[field]);
+      else $(field).value = state.round[field];
+    radios("mode", state.round.mode);
+    roundResults();
+  }
+  for (const field of ["week", "points", "ideal", "salary", "teamValue"])
+    numeric(
+      field,
+      () => state.round[field],
+      (v) => (state.round[field] = v),
+      roundResults,
+    );
+  document.querySelectorAll("[data-step]").forEach(
+    (button) =>
+      (button.onclick = () => {
+        const key = button.dataset.step,
+          field = $(key);
+        state.round[key] = Math.min(
+          Number(field.max),
+          Math.max(
+            Number(field.min),
+            state.round[key] + Number(button.dataset.delta),
+          ),
+        );
+        field.value = state.round[key];
+        persist();
+        roundResults();
+      }),
+  );
+  $("multiply").onclick = () => {
+    const n = state.round.salary * 1000;
+    if (!Number.isSafeInteger(n)) return;
+    state.round.salary = n;
+    money.write($("salary"), n);
+    persist();
+    roundResults();
+  };
+  $("margin").onchange = () => {
+    state.round.margin = Number($("margin").value);
+    persist();
+    roundResults();
+  };
+  document.querySelectorAll('[name="mode"]').forEach(
+    (el) =>
+      (el.onchange = () => {
+        state.round.mode = el.value;
+        persist();
+        roundResults();
+      }),
+  );
+  function renderSaved() {
+    $("saved").innerHTML =
+      state.saved
+        .map(
+          (s) =>
+            '<div class="saved-line"><div><strong>' +
+            escape(s.name) +
+            "</strong><small>J" +
+            s.round.week +
+            " · " +
+            s.round.points +
+            " pts · " +
+            s.round.ideal +
+            " en el once ideal · " +
+            euro(E.roundIncome(s.round).net) +
+            '</small></div><div class="actions"><button data-load="' +
+            escape(s.id) +
+            '">Abrir</button><button aria-label="Eliminar escenario" data-remove="' +
+            escape(s.id) +
+            '">×</button></div></div>',
+        )
+        .join("") || '<p class="note">Todavía no hay escenarios guardados.</p>';
+  }
+  $("saved").onclick = (e) => {
+    const id = e.target.dataset.load || e.target.dataset.remove;
+    const s = state.saved.find((x) => x.id === id);
+    if (!s) return;
+    if (e.target.dataset.load) {
+      state.round = { ...s.round };
+      syncRound();
+      notice("Escenario abierto");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      state.saved = state.saved.filter((x) => x.id !== id);
+      renderSaved();
+    }
+    persist();
+  };
+  $("save").onclick = () => {
+    $("scenario-name").value =
+      "J" +
+      state.round.week +
+      " · " +
+      state.round.points +
+      " pts · " +
+      state.round.ideal +
+      " en el once";
+    $("save-dialog").returnValue = "";
+    $("save-dialog").showModal();
+    $("scenario-name").select();
+  };
+  $("save-dialog").onclose = () => {
+    if ($("save-dialog").returnValue !== "ok") return;
+    state.saved.unshift({
+      id: uid(),
+      name: $("scenario-name").value.trim() || "Jornada " + state.round.week,
+      round: { ...state.round },
+    });
+    if (persist()) notice("Escenario guardado");
+    renderSaved();
+  };
+  const m = state.market;
+  function localDate(t) {
+    const date = new Date(t);
+    return new Date(t - date.getTimezoneOffset() * 60000)
+      .toISOString()
+      .slice(0, 16);
+  }
+  function hours(t) {
+    return new Date(t).toLocaleString("es-ES", {
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+  let calculation;
+  const schedule = () => {
+    clearTimeout(calculation);
+    calculation = setTimeout(renderMarket, 130);
+  };
+  for (const field of ["balance", "purchase"])
+    numeric(
+      field,
+      () => m[field],
+      (v) => (m[field] = v),
+      schedule,
+    );
+  numeric(
+    "count",
+    () => E.slotsUntil(Date.now(), m.deadline).length,
+    (v) => (m.deadline = E.deadlineFromCount(Date.now(), v)),
+    schedule,
+  );
+  function nextFriday(now=new Date()) {
+    const date=new Date(now);date.setHours(21,0,0,0);
+    date.setDate(date.getDate()+(5-date.getDay()+7)%7);
+    if(date<=now)date.setDate(date.getDate()+7);
+    return date.getTime();
+  }
+  function dateDefault(){
+    if(m.clockMode==="date" && (!m.customDeadline || m.customDeadline<=Date.now())) {
+      m.customDeadline=null;m.deadline=nextFriday();
+    }
+  }
+  dateDefault();
+  $("deadline").onchange=()=>{
+    const t=new Date($("deadline").value).getTime();
+    if(!Number.isFinite(t)||t<=Date.now()||t-Date.now()>31*86400000||E.slotsUntil(Date.now(),t).length>60) {
+      $("deadline").value=localDate(m.deadline);notice("Elige una fecha futura dentro de los próximos 60 ciclos.");return;
+    }
+    m.customDeadline=t;m.deadline=t;persist();renderMarket();
+  };
+  document.querySelectorAll('[name="clockMode"]').forEach(el=>el.onchange=()=>{
+    m.clockMode=el.value;
+    if(el.value==="date"){m.deadline=m.customDeadline??nextFriday();dateDefault();}
+    persist();renderMarket();
+  });
+  function blankPlayer() {
+    return {
+      id: uid(),
+      name: "",
+      value: 0,
+      daily: 0,
+      offer: 0,
+      offerUntil: 0,
+      sold: 0,
+      asOf: Date.now(),
+    };
+  }
+  function renderPlayers() {
+    $("players").innerHTML =
+      m.players
+        .map((p, i) => {
+          const name = escape(p.name || "Jugador " + (i + 1));
+          const id = escape(p.id);
+          if (p.sold)
+            return (
+              '<div class="player" data-id="' +
+              id +
+              '"><div class="player-top"><strong>' +
+              name +
+              " · " +
+              euro(p.sold) +
+              "</strong><button data-undo>Deshacer venta</button></div></div>"
+            );
+          function field(key, label, placeholder) {
+            const value =
+              key === "offer" ? E.activeOffer(p, Date.now()) : p[key];
+            const numeric = key !== "name";
+            const attributes = !numeric
+              ? ""
+              : key === "daily"
+                ? 'data-money data-signed inputmode="text"'
+                : 'data-money inputmode="numeric"';
+            return (
+              "<label>" +
+              label +
+              '<input data-field="' +
+              key +
+              '" type="text" ' +
+              attributes +
+              (numeric && value < 0 ? ' class="negative"' : key==="daily" && value>0 ? ' class="positive"' : "") +
+              ' value="' +
+              escape(numeric ? (value ? money.display(value) : "") : value) +
+              '" placeholder="' +
+              placeholder +
+              '"></label>'
+            );
+          }
+          return (
+            '<div class="player" data-id="' +
+            id +
+            '"><div class="player-grid">' +
+            field("name", "Nombre", "Jugador " + (i + 1)) +
+            field("value", "Valor de mercado (€)", "3.000.000", 1) +
+            field("daily", "Variación (€/día)", "+60.000") +
+            field("offer", "Oferta actual (€)", "Sin oferta", 1) +
+            '</div><div class="actions"><button data-remove>Quitar</button><button data-sell>Registrar venta</button></div></div>'
+          );
+        })
+        .join("") ||
+      '<p class="note">Añade los jugadores que venderías o <button id="demo">prueba un ejemplo</button>.</p>';
+    money.shortcuts($("players"));
+    $("add").disabled = m.players.filter((p) => !p.sold).length >= 17;
+  }
+  $("add").onclick = () => {
+    m.players.push(blankPlayer());
+    persist();
+    renderPlayers();
+    $("players").querySelector(".player:last-child input")?.focus();
+  };
+  $("players").oninput = (e) => {
+    const k = e.target.dataset.field,
+      p = m.players.find(
+        (x) => x.id === e.target.closest("[data-id]")?.dataset.id,
+      );
+    if (!k || !p || !e.target.validity.valid) return;
+    const value = k === "name" ? e.target.value : money.read(e.target.value);
+    if (value === null && e.target.value !== "") return;
+    p[k] = value ?? 0;
+    if (k === "offer") p.offerUntil = E.nextSlot(Date.now());
+    if (k === "value") p.asOf = Date.now();
+    persist();
+    schedule();
+  };
+  $("players").addEventListener("focusout", (event) => {
+    const input = event.target,
+      field = input.dataset.field;
+    if (
+      !input.hasAttribute("data-money") ||
+      (input.validity.valid && input.value !== "-")
+    )
+      return;
+    const player = m.players.find(
+      (p) => p.id === input.closest("[data-id]")?.dataset.id,
+    );
+    if (player) money.write(input, player[field] || null);
+  });
+  let saleId;
+  $("players").onclick = (e) => {
+    if (e.target.id === "demo") {
+      m.balance = -5000000;
+      m.purchase = 0;
+      m.deadline = E.deadlineFromCount(Date.now(), 5);
+      m.clockMode = "count";
+      m.players = [
+        ["Delantero", 4900000, 60000, 4998000],
+        ["Central", 3100000, 0, 3131000],
+        ["Interior", 2200000, -20000, 2178000],
+      ].map(([name, value, daily, offer]) => ({
+        ...blankPlayer(),
+        name,
+        value,
+        daily,
+        offer,
+        offerUntil: E.nextSlot(Date.now()),
+      }));
+      money.write($("balance"), m.balance);
+      money.write($("purchase"), 0);
+      persist();
+      renderPlayers();
+      renderMarket();
+      return;
+    }
+    const p = m.players.find(
+      (x) => x.id === e.target.closest("[data-id]")?.dataset.id,
+    );
+    if (!p) return;
+    if (e.target.hasAttribute("data-sell")) {
+      saleId = p.id;
+      $("sale-title").textContent = "Venta de " + (p.name || "jugador");
+      money.write($("sale-price"), E.activeOffer(p, Date.now()) || null);
+      $("sale-dialog").returnValue = "";
+      $("sale-dialog").showModal();
+      return;
+    }
+    if (e.target.hasAttribute("data-undo")) p.sold = 0;
+    else if (e.target.hasAttribute("data-remove"))
+      m.players = m.players.filter((x) => x !== p);
+    else return;
+    persist();
+    renderPlayers();
+    renderMarket();
+  };
+  $("sale-dialog").onclose = () => {
+    if ($("sale-dialog").returnValue !== "ok") return;
+    const p = m.players.find((x) => x.id === saleId);
+    if (!p || p.sold) return;
+    p.sold = money.read($("sale-price").value);
+    persist();
+    renderPlayers();
+    renderMarket();
+    notice("Venta registrada");
+  };
+  function renderMarket() {
+    dateDefault();
+    const now = Date.now(),
+      a = E.market(m, now);
+    const name = (i) =>
+      escape(
+        a.players[i].name ||
+          "Jugador " +
+            (m.players.findIndex((p) => p.id === a.players[i].id) + 1),
+      );
+    $("cash").textContent = euro(a.balance);
+    $("cash").classList.toggle("negative", a.balance < 0);
+    $("horizon").textContent =
+      a.slots.length +
+      " ofertas futuras" +
+      (a.slots.length ? " · Próxima " + hours(a.slots[0]) : "");
+    $("count-label").hidden = m.clockMode !== "count";
+    $("date-label").hidden = m.clockMode !== "date";
+    $("date-help").textContent =
+      "Mister enviará " +
+      a.slots.length +
+      " ofertas antes de esa hora." +
+      (a.slots.length ? " Última: " + hours(a.slots.at(-1)) + "." : "");
+    radios("clockMode", m.clockMode);
+    if (document.activeElement !== $("count"))
+      $("count").value = a.slots.length;
+    if (document.activeElement !== $("deadline"))
+      $("deadline").value = localDate(Math.ceil(m.deadline / 60000) * 60000);
+    if (a.balance > 0)
+      $("decision").innerHTML =
+        '<p class="result">Ya estás en positivo</p><p class="note">Puedes conservar los jugadores.</p>';
+    else if (!a.players.length)
+      $("decision").innerHTML =
+        '<p class="note">Introduce un jugador y su valor de mercado para comparar las ventas.</p>';
+    else if (!a.best)
+      $("decision").innerHTML =
+        '<p class="result">Faltan ' +
+        euro(1 - a.max) +
+        '</p><p class="note">Incluso con las mejores ofertas. Añade otro jugador o ajusta el fichaje.</p>';
+    else {
+      const b = a.best;
+      const actions=b.ids.map((i,j)=>{
+        const d=b.decisions[j],bid=E.activeOffer(a.players[i],now);
+        const label=d.sellNow?"Vender ahora":"Esperar";
+        const value=d.sellNow?euro(bid):d.nextThreshold!==undefined?"Desde "+euro(d.nextThreshold):"Revisar tras otro ciclo";
+        return '<li class="trade-action '+(d.sellNow?'sell':'wait')+'"><span>'+label+'</span><strong>'+name(i)+'</strong><b>'+value+'</b></li>';
+      }).join("");
+      $("decision").innerHTML='<div class="chance"><div><strong>'+pct(b.chance)+'</strong><span> de acabar en positivo</span></div><progress max="1" value="'+b.chance+'"></progress></div><ul class="trade-list">'+actions+'</ul><div class="trade-totals"><div><small>Saldo esperado</small><b>'+euro(b.expected)+'</b></div><div><small>Margen de venta</small><b>'+euro(b.gain)+'</b></div></div>';
+
+    }
+    $("safe").innerHTML = a.current
+      ? '<p class="result">' +
+        euro(a.current.total) +
+        '</p><p class="note">' +
+        (a.current.ids.map(name).join(" + ") || "Sin vender jugadores") +
+        "</p>"
+      : '<p class="note">Las ofertas disponibles no cubren la deuda. Necesitas ' +
+        euro(
+          Math.max(
+            0,
+            1 -
+              a.balance -
+              a.players.reduce((s, p) => s + E.activeOffer(p, now), 0),
+          ),
+        ) +
+        " adicionales para quedar en positivo.</p>";
+    $("maximum").innerHTML =
+      '<p class="result">' +
+      euro(a.max) +
+      '</p><p class="note">' +
+      (a.players.length
+        ? "Vendiendo " +
+          (a.players
+            .filter((p, i) => a.policies[i].peak > 0)
+            .map((p) => escape(p.name || "Jugador"))
+            .join(" + ") || "ningún jugador") +
+          " · Probabilidad del máximo " +
+          pct(a.peakChance)
+        : "Saldo sin ventas adicionales") +
+      "</p>";
+  }
+  let lastSlot = E.nextSlot(Date.now());
+  setInterval(() => {
+    if ($("mercado").hidden) return;
+    const t = E.nextSlot(Date.now());
+    if (t !== lastSlot) {
+      lastSlot = t;
+      renderPlayers();
+    }
+    renderMarket();
+  }, 60000);
+  money.shortcuts(document);
+  syncRound();
+  renderSaved();
+  renderPlayers();
+  selectView();
+})();
+</script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});</script></body>
+</html>
