@@ -565,7 +565,7 @@ dialog::backdrop {
 #date-help,
 #league-cut,
 #week-progress,
-#league-table small {
+#league-record {
   display: block;
   font-size: 13px;
   color: var(--muted);
@@ -675,11 +675,6 @@ input[data-money] {
   nav a {
     padding: 7px 8px;
     font-size: 13px;
-  }
-  #league-table td,
-  #league-table th {
-    font-size: 12px;
-    padding: 8px 3px;
   }
   #paralela article {
     padding: 15px 10px;
@@ -892,7 +887,65 @@ input.positive:not([type="radio"]) {
   white-space: nowrap;
 }
 #league-table th {
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+}
+#chart-kind { max-width: 100%; }
+#league-table {
+  overscroll-behavior-x: contain;
+}
+#league-table table {
+  table-layout: fixed;
+  min-width: 53rem;
+}
+#league-table th:first-child {
+  width: 3.5rem;
+}
+#league-table th:nth-child(2) {
+  width: 6rem;
+}
+#league-table th:nth-child(8) {
+  width: 8.5rem;
+}
+#league-table :is(th, td):is(:first-child, :nth-child(2)) {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--card);
+  text-align: left;
+}
+#league-table :is(th, td):nth-child(2) {
+  left: 3.5rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: inset -1px 0 var(--line);
+}
+#league-table thead th:is(:first-child, :nth-child(2)) {
+  background: #f6f8f7;
+}
+#league-table tbody td:nth-child(8) {
+  white-space: normal;
+}
+#league-table td:not(:first-child, :nth-child(2)) {
+  text-align: center;
+}
+.standings-swipe {
+  display: none;
+}
+@media (max-width: 940px) {
+  .standings-swipe {
+    display: block;
+    color: var(--muted);
+    margin: 0 0 6px;
+  }
+  #league-table th {
+    font-size: 13px;
+  }
+  #league-table td {
+    font-size: 14px;
+    padding-block: 10px;
+  }
 }
 main > section {
   scroll-margin-top: 86px;
@@ -1159,6 +1212,94 @@ main > section {
     scrollbar-width: thin;
   }
 }
+
+#forecast {
+  padding: 14px 16px;
+  container-type: inline-size;
+}
+#forecast .panel-title {
+  margin-bottom: 8px;
+}
+.forecast-week {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.forecast-week input:not([type="radio"]) {
+  margin: 0;
+  width: 4rem;
+}
+.forecast-stats {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#forecast .field,
+#forecast fieldset {
+  margin: 0;
+}
+#forecast fieldset {
+  margin-block: 10px 6px;
+  min-width: 0;
+}
+#forecast .stepper {
+  gap: 2px;
+}
+#forecast .stepper button {
+  min-height: 40px;
+}
+#forecast .stepper input {
+  padding-inline: 1px;
+}
+#forecast details {
+  margin-top: 8px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@container (max-width: 18.5rem) {
+  .forecast-stats {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .forecast-stats .field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(8rem, 1.15fr);
+    align-items: center;
+    gap: 6px;
+  }
+  #forecast .stepper {
+    margin: 0;
+  }
+}
+#mercado .layout .player-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.market-offers {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.market-offers li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 5px 0;
+}
+.market-offers li span {
+  overflow-wrap: anywhere;
+}
+.market-offers li b {
+  white-space: nowrap;
+}
 </style>
     
     
@@ -1200,15 +1341,14 @@ main > section {
           </div>
         </div>
         <div class="layout">
-          <article>
+          <article id="forecast">
             <div class="panel-title">
               <h2>Tu previsión</h2>
-              <span class="symbol" aria-hidden="true">±</span>
-            </div>
-            <div class="pair">
-              <label
-                >Jornada<input id="week" type="number" min="1" max="38"
+              <label class="forecast-week"
+                >Jornada <input id="week" type="number" min="1" max="38"
               /></label>
+            </div>
+            <div class="forecast-stats">
               <div class="field">
                 <label for="points">Puntos Mister</label>
                 <div class="stepper">
@@ -1232,30 +1372,30 @@ main > section {
                   </button>
                 </div>
               </div>
-            </div>
-            <div class="field">
-              <label for="ideal">Jugadores en el once ideal</label>
-              <div class="stepper">
-                <button
-                  data-step="ideal"
-                  data-delta="-1"
-                  aria-label="Restar un jugador"
-                >
-                  −</button
-                ><input id="ideal" type="number" min="0" max="11" /><button
-                  data-step="ideal"
-                  data-delta="1"
-                  aria-label="Sumar un jugador"
-                >
-                  +
-                </button>
+              <div class="field">
+                <label for="ideal">Jugadores en once ideal</label>
+                <div class="stepper">
+                  <button
+                    data-step="ideal"
+                    data-delta="-1"
+                    aria-label="Restar un jugador"
+                  >
+                    −</button
+                  ><input id="ideal" type="number" min="0" max="11" /><button
+                    data-step="ideal"
+                    data-delta="1"
+                    aria-label="Sumar un jugador"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
             </div>
             <fieldset>
-              <legend>Salarios</legend>
+              <legend class="visually-hidden">Cálculo de los salarios</legend>
               <div class="switch">
                 <label
-                  ><input type="radio" name="mode" value="salary" />Importe
+                  ><input type="radio" name="mode" value="salary" />Salario
                   directo</label
                 ><label
                   ><input type="radio" name="mode" value="team" />Valor de
@@ -1348,7 +1488,7 @@ main > section {
             <h2>Tu operación</h2>
             <div class="pair">
               <label
-                >Saldo antes de ventas (€)<input
+                >Saldo inicial (€)<input
                   id="balance"
                   type="text"
                   data-money
@@ -1362,6 +1502,10 @@ main > section {
                   inputmode="numeric"
               /></label>
             </div>
+            <p class="note">
+              Usa el saldo anterior a las ventas que registres aquí. Si Mister
+              ya descontó el fichaje, deja su importe en cero.
+            </p>
             <fieldset>
               <legend>Próximas ofertas</legend>
               <div class="switch">
@@ -1387,39 +1531,67 @@ main > section {
                 aria-describedby="date-help" /><small id="date-help"></small
             ></label>
             <details>
-              <summary>Horario y probabilidades</summary>
+              <summary>Horario de ofertas</summary>
               <p>
-                Ofertas a las 05:00 y 17:00 (UTC+1). Cobro inmediato. El modelo
-                supone once porcentajes equiprobables del −5 % al +5 % y ofertas
-                independientes. La variación diaria se prorratea por el tiempo
-                hasta cada oferta. Para grupos comparamos estrategias con hasta
-                2.048 simulaciones y priorizamos llegar al 90 % de probabilidad
-                de saldo positivo.
+                Ofertas a las 05:00 y 17:00 (UTC+1). Cobro inmediato. Cada nueva
+                oferta sustituye a la anterior.
               </p>
             </details>
           </article>
-          <article id="decision-panel">
+          <article>
             <div class="panel-title">
-              <h2>Jugada recomendada</h2>
-              <span class="symbol" aria-hidden="true">↗</span>
+              <h2>Jugadores en venta</h2>
+              <button id="add">＋ Añadir jugador</button>
             </div>
-            <div id="decision" aria-live="polite"></div>
+            <p class="note">
+              Introduce el valor de cada jugador y su oferta vigente, si la
+              tienes. Si esperas una subida o bajada, añade la variación en
+              euros por día.
+            </p>
+            <div id="players"></div>
           </article>
         </div>
-        <article>
+        <article id="decision-panel">
           <div class="panel-title">
-            <h2>Jugadores en venta</h2>
-            <button id="add">＋ Añadir jugador</button>
+            <h2>Jugada recomendada</h2>
+            <span class="symbol" aria-hidden="true">↗</span>
           </div>
-          <div id="players"></div>
+          <div id="decision" aria-live="polite"></div>
+          <details>
+            <summary>Cómo se elige la jugada</summary>
+            <p>
+              Se compara vender ahora con esperar a los próximos ciclos. Si
+              varias combinaciones llegan al 90 % de probabilidad de acabar con
+              al menos 1 €, gana la de mayor margen esperado sobre el valor
+              actual de los jugadores vendidos. Si ninguna llega, se prioriza la
+              más probable. A igualdad de probabilidad por debajo del 90 %, se
+              compara el margen. Si el margen también empata, se prefieren menos
+              ventas.
+            </p>
+            <p>
+              El modelo supone once ofertas igual de probables, del −5 % al +5 %
+              en pasos del 1 %, e independientes entre jugadores y ciclos. La
+              variación diaria ajusta el valor previsto hasta cada oferta. Con
+              varios jugadores se pueden usar 2.048 simulaciones. El porcentaje
+              es una estimación del modelo.
+            </p>
+          </details>
         </article>
         <div class="layout equal">
           <article>
             <h2>Quedar en positivo hoy</h2>
+            <p class="note">
+              Saldo si aceptas ahora las ofertas vigentes. Se priorizan menos
+              ventas y, en caso de empate, conservar más valor de plantilla.
+            </p>
             <div id="safe"></div>
           </article>
           <article>
             <h2>Máximo posible al cierre</h2>
+            <p class="note">
+              Saldo si vendes cada jugador al mejor precio entre su oferta
+              actual y las que podría recibir antes del plazo.
+            </p>
             <div id="maximum"></div>
           </article>
         </div>
@@ -1456,12 +1628,17 @@ main > section {
               <option value="mister">Orden de Mister</option>
             </select></label
           >
+          <small class="standings-swipe" aria-hidden="true"
+            >Desliza la tabla para ver más columnas →</small
+          >
           <div
             id="league-table"
+            role="region"
             aria-label="Clasificación general, desliza para ver todas las columnas"
             tabindex="0"
             class="table-scroll"
           ></div>
+          <small id="league-record"></small>
         </article>
         <article>
           <div class="panel-title">
@@ -2719,18 +2896,14 @@ main > section {
         (p) => p.name + " (" + p.peakWeeks.map((w) => "J" + w).join(", ") + ")",
       )
       .join(" · ");
-    $("league-table").append(
-      el(
-        "small",
-        "Récord elegible · " +
-          stats.record +
-          " puntos · " +
-          best +
-          (stats.leaders.some((p) => p.recordPrize === null)
-            ? " · Premio pendiente del momento real del récord."
-            : ""),
-      ),
-    );
+    $("league-record").textContent =
+      "Récord elegible · " +
+      stats.record +
+      " puntos · " +
+      best +
+      (stats.leaders.some((p) => p.recordPrize === null)
+        ? " · Premio pendiente del momento real del récord."
+        : "");
     if (!stats.rounds.some((r) => r.week === active)) active = last;
     const tabs = $("week-tabs");
     tabs.replaceChildren();
@@ -3513,7 +3686,7 @@ main > section {
           const value = d.sellNow
             ? euro(bid)
             : d.nextThreshold !== undefined
-              ? "Desde " + euro(d.nextThreshold)
+              ? "Próxima oferta desde " + euro(d.nextThreshold)
               : "Revisar tras otro ciclo";
           return (
             '<li class="trade-action ' +
@@ -3541,36 +3714,60 @@ main > section {
         euro(b.gain) +
         "</b></div></div>";
     }
-    $("safe").innerHTML = a.current
-      ? '<p class="result">' +
+    const offers = a.players.map((p) => E.activeOffer(p, now));
+    function saleList(prices, ids) {
+      const items = ids
+        .filter((i) => prices[i] > 0)
+        .map(
+          (i) =>
+            "<li><span>" +
+            name(i) +
+            "</span><b>" +
+            euro(prices[i]) +
+            "</b></li>",
+        );
+      return items.length
+        ? '<ul class="market-offers">' + items.join("") + "</ul>"
+        : "";
+    }
+    if (a.current) {
+      $("safe").innerHTML =
+        '<p class="result">' +
         euro(a.current.total) +
+        "</p>" +
+        (a.current.ids.length
+          ? saleList(offers, a.current.ids)
+          : '<p class="note">Ya estás en positivo sin vender.</p>');
+    } else {
+      const missing = 1 - a.balance - offers.reduce((sum, v) => sum + v, 0);
+      $("safe").innerHTML =
+        '<p class="result">Faltan ' +
+        euro(missing) +
         '</p><p class="note">' +
-        (a.current.ids.map(name).join(" + ") || "Sin vender jugadores") +
-        "</p>"
-      : '<p class="note">Las ofertas disponibles no cubren la deuda. Necesitas ' +
-        euro(
-          Math.max(
-            0,
-            1 -
-              a.balance -
-              a.players.reduce((s, p) => s + E.activeOffer(p, now), 0),
-          ),
-        ) +
-        " adicionales para quedar en positivo.</p>";
+        (offers.some((v) => v > 0)
+          ? "Es lo que falta después de sumar todas tus ofertas vigentes."
+          : "Añade la oferta que te ha hecho Mister a cada jugador que quieras vender hoy.") +
+        "</p>";
+    }
+    const peaks = a.policies.map((p) => p.peak);
+    const hasSale = peaks.some((v) => v > 0);
     $("maximum").innerHTML =
       '<p class="result">' +
       euro(a.max) +
-      '</p><p class="note">' +
-      (a.players.length
-        ? "Vendiendo " +
-          (a.players
-            .filter((p, i) => a.policies[i].peak > 0)
-            .map((p) => escape(p.name || "Jugador"))
-            .join(" + ") || "ningún jugador") +
-          " · Probabilidad del máximo " +
-          pct(a.peakChance)
-        : "Saldo sin ventas adicionales") +
-      "</p>";
+      "</p>" +
+      (hasSale
+        ? '<p class="note">Probabilidad de alcanzar ese saldo: ' +
+          pct(a.peakChance) +
+          "</p>" +
+          saleList(
+            peaks,
+            peaks.map((_, i) => i),
+          )
+        : '<p class="note">' +
+          (a.players.length
+            ? "Sin ofertas vigentes ni ciclos con un precio de venta positivo."
+            : "Añade un jugador con su valor de mercado para ver su posible venta.") +
+          "</p>");
   }
   let lastSlot = E.nextSlot(Date.now());
   setInterval(() => {
