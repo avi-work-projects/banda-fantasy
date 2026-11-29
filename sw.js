@@ -1,4 +1,4 @@
-const CACHE = "banda-5d4d19fa299a92";
+const CACHE = "banda-ed8e80b0559629";
 const SHELL = [
   "./",
   "./manifest.webmanifest",

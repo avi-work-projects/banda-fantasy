@@ -737,6 +737,9 @@ input[data-money] {
   --charcoal: #101014;
 }
 header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   background: var(--charcoal);
   border-bottom: 3px solid var(--mint);
 }
@@ -890,6 +893,36 @@ input.positive:not([type="radio"]) {
 }
 #league-table th {
   white-space: nowrap;
+}
+main > section {
+  scroll-margin-top: 86px;
+}
+.tie-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.tie-control select {
+  width: auto;
+  min-height: 34px;
+}
+#league-table tbody tr:first-child {
+  background: transparent;
+}
+#league-table td[data-rank] {
+  position: relative;
+  padding-inline: 22px;
+  text-align: center;
+}
+#league-table td[data-rank]::before {
+  content: attr(data-rank) ".º";
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.72em;
+  opacity: 0.85;
 }
 #league-table td[data-rank="1"] {
   background: #b9eac9;
@@ -1416,6 +1449,13 @@ input.positive:not([type="radio"]) {
               cierre</label
             >
           </div>
+          <label class="tie-control"
+            >Empates de jornada
+            <select id="league-ties">
+              <option value="media">Repartir puntos</option>
+              <option value="mister">Orden de Mister</option>
+            </select></label
+          >
           <div
             id="league-table"
             aria-label="Clasificación general, desliza para ver todas las columnas"
@@ -2012,7 +2052,9 @@ input.positive:not([type="radio"]) {
       return false;
     return true;
   }
-  function weekly(scores) {
+  function weekly(scores, officialRanks) {
+    if (officialRanks)
+      return officialRanks.map((rank) => scores.length + 1 - rank);
     return scores.map(
       (score) =>
         scores.length -
@@ -2029,7 +2071,10 @@ input.positive:not([type="radio"]) {
       bonus: 0,
     }));
     for (const round of data.rounds) {
-      const relative = weekly(round.points);
+      const relative = weekly(
+        round.points,
+        data.tieMode === "mister" ? round.ranks : null,
+      );
       rows.forEach((row, i) => {
         row.mister += round.points[i];
         row.parallel += relative[i];
@@ -2272,7 +2317,10 @@ input.positive:not([type="radio"]) {
     };
     const history = [];
     for (const round of rounds) {
-      const relative = league.weekly(round.points),
+      const relative = league.weekly(
+          round.points,
+          data.tieMode === "mister" ? round.ranks : null,
+        ),
         positions = round.ranks ?? ranks(round.points);
       const values = metric === "mister" ? round.points : relative;
       round.points.forEach((v, i) => {
@@ -2380,7 +2428,16 @@ input.positive:not([type="radio"]) {
         1,
         ...stats.rows.map((r) => (metric === "mister" ? r.mister : r.total)),
       );
-      for (const r of stats.rows) {
+      const ordered =
+        metric === "mister"
+          ? [...stats.rows].sort(
+              (a, b) =>
+                b.mister - a.mister ||
+                (data.officialOrder?.[a.index] ?? a.index) -
+                  (data.officialOrder?.[b.index] ?? b.index),
+            )
+          : stats.rows;
+      for (const r of ordered) {
         const base = metric === "mister" ? r.mister : r.parallel,
           extra = metric === "parallel" && bonus ? r.bonus : 0;
         const line = node("div");
@@ -2587,6 +2644,11 @@ input.positive:not([type="radio"]) {
     if (!ready) return;
     const d = live.effective();
     if (!d) return;
+    d.tieMode =
+      localStorage.getItem("banda.league.v1.ties") === "mister"
+        ? "mister"
+        : "media";
+    $("league-ties").value = d.tieMode;
     const bonus = readBonus(),
       metric = $("chart-metric").value;
     $("league-bonus").checked = bonus;
@@ -2683,7 +2745,10 @@ input.positive:not([type="radio"]) {
     }
     const r = d.rounds.find((r) => r.week === active),
       rank = r.ranks ?? BandaStats.ranks(r.points),
-      rel = BandaLeague.weekly(r.points);
+      rel = BandaLeague.weekly(
+        r.points,
+        d.tieMode === "mister" ? r.ranks : null,
+      );
     const order = d.members
       .map((p, i) => ({ ...p, i }))
       .sort((a, b) => rank[a.i] - rank[b.i]);
@@ -2699,6 +2764,17 @@ input.positive:not([type="radio"]) {
     );
     const info = $("week-conflict");
     info.replaceChildren();
+    if (
+      d.tieMode === "mister" &&
+      !r.ranks &&
+      new Set(r.points).size < r.points.length
+    )
+      info.append(
+        el(
+          "small",
+          "Empate pendiente del orden de Mister. Se reparten los puntos de esas plazas.",
+        ),
+      );
     if (r.manual)
       info.append(el("small", "Puntos editados en este dispositivo."));
     if (r.conflict) {
@@ -2833,6 +2909,10 @@ input.positive:not([type="radio"]) {
     } catch (e) {
       msg(e.message);
     }
+  };
+  $("league-ties").onchange = (e) => {
+    localStorage.setItem("banda.league.v1.ties", e.target.value);
+    draw();
   };
   $("league-bonus").onchange = (e) => {
     localStorage.setItem("banda.league.v1.bonus", e.target.checked);
