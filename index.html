@@ -891,7 +891,9 @@ input.positive:not([type="radio"]) {
   text-align: center;
   line-height: 1.25;
 }
-#chart-kind { max-width: 100%; }
+#chart-kind {
+  max-width: 100%;
+}
 #league-table {
   overscroll-behavior-x: contain;
 }
@@ -1074,35 +1076,64 @@ main > section {
   display: block;
   margin-top: 5px;
 }
+.trade-head,
+.trade-action {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 12px;
+  align-items: baseline;
+}
+.trade-head {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  border-bottom: 1px solid var(--line);
+}
 .trade-list {
   list-style: none;
   padding: 0;
+  margin: 0 0 12px;
 }
 .trade-action {
-  display: grid;
-  grid-template-columns: 85px 1fr auto;
-  align-items: center;
-  gap: 8px;
   border-bottom: 1px solid var(--line);
   padding: 9px 0;
 }
-.trade-action > span {
-  padding: 3px 6px;
-  font-size: 12px;
-  text-align: center;
+.trade-action strong {
+  overflow-wrap: anywhere;
+}
+.trade-margin {
+  white-space: nowrap;
+  text-align: right;
+}
+.trade-margin.gain {
+  color: #08683e;
+}
+.trade-margin.loss {
+  color: #a52c2a;
+}
+.trade-margin.even {
+  color: var(--muted);
+}
+.trade-instruction {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.trade-instruction span {
+  display: inline-block;
+  padding: 1px 6px;
+  margin-right: 3px;
   border-radius: 4px;
+  font-size: 12px;
   font-weight: 650;
 }
-.trade-action.sell > span {
+.trade-action.sell .trade-instruction span {
   background: #d8f5e4;
   color: #08683e;
 }
-.trade-action.wait > span {
+.trade-action.wait .trade-instruction span {
   background: #fff1cf;
   color: #765112;
-}
-.trade-action > b {
-  font-size: 13px;
 }
 .trade-totals {
   display: flex;
@@ -1117,12 +1148,6 @@ main > section {
   .pitch {
     width: 40%;
     right: -9%;
-  }
-  .trade-action {
-    grid-template-columns: 80px 1fr;
-  }
-  .trade-action > b {
-    grid-column: 2;
   }
   .chart-legend {
     gap: 4px;
@@ -1559,6 +1584,12 @@ main > section {
           <div id="decision" aria-live="polite"></div>
           <details>
             <summary>Cómo se elige la jugada</summary>
+            <p>
+              El margen de cada jugador compara el precio de venta con el valor
+              de mercado que introdujiste. Si vendes ahora, se usa la oferta
+              vigente. Si esperas, se usa el precio medio estimado siguiendo la
+              recomendación hasta el cierre.
+            </p>
             <p>
               Se compara vender ahora con esperar a los próximos ciclos. Si
               varias combinaciones llegan al 90 % de probabilidad de acabar con
@@ -3680,24 +3711,47 @@ main > section {
       const b = a.best;
       const actions = b.ids
         .map((i, j) => {
-          const d = b.decisions[j],
-            bid = E.activeOffer(a.players[i], now);
+          const d = b.decisions[j];
+          const player = a.players[i];
+          const margin = Math.round(d.mean - player.value);
+          const signedMargin = (margin > 0 ? "+" : "") + euro(margin || 0);
+          const tone = margin > 0 ? "gain" : margin < 0 ? "loss" : "even";
           const label = d.sellNow ? "Vender ahora" : "Esperar";
-          const value = d.sellNow
-            ? euro(bid)
-            : d.nextThreshold !== undefined
-              ? "Próxima oferta desde " + euro(d.nextThreshold)
-              : "Revisar tras otro ciclo";
+          let action;
+          if (d.sellNow) {
+            action =
+              "Acepta los " +
+              euro(E.activeOffer(player, now)) +
+              " disponibles ahora.";
+          } else if (a.slots.length === 1) {
+            action =
+              "En el último ciclo (" +
+              hours(a.slots[0]) +
+              "), acepta la oferta que llegue.";
+          } else if (d.nextThreshold !== undefined) {
+            action =
+              "En el siguiente ciclo (" +
+              hours(a.slots[0]) +
+              "), vende si te ofrecen " +
+              euro(d.nextThreshold) +
+              " o más. Si te ofrecen menos, espera.";
+          } else {
+            action = "Deja pasar el siguiente ciclo y espera al posterior.";
+          }
           return (
             '<li class="trade-action ' +
             (d.sellNow ? "sell" : "wait") +
-            '"><span>' +
-            label +
-            "</span><strong>" +
+            '"><strong>' +
             name(i) +
-            "</strong><b>" +
-            value +
-            "</b></li>"
+            '</strong><b class="trade-margin ' +
+            tone +
+            '">' +
+            signedMargin +
+            '</b><div class="trade-instruction"><span>' +
+            label +
+            "</span> " +
+            action +
+            "</div></li>"
           );
         })
         .join("");
@@ -3706,11 +3760,11 @@ main > section {
         pct(b.chance) +
         '</strong><span> de acabar en positivo</span></div><progress max="1" value="' +
         b.chance +
-        '"></progress></div><ul class="trade-list">' +
+        '"></progress></div><div class="trade-head"><span>Jugador</span><span>Margen esperado</span></div><ul class="trade-list">' +
         actions +
         '</ul><div class="trade-totals"><div><small>Saldo esperado</small><b>' +
         euro(b.expected) +
-        "</b></div><div><small>Margen de venta</small><b>" +
+        "</b></div><div><small>Margen esperado total</small><b>" +
         euro(b.gain) +
         "</b></div></div>";
     }
