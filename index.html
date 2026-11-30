@@ -1325,6 +1325,78 @@ main > section {
 .market-offers li b {
   white-space: nowrap;
 }
+
+.trade-prices {
+  grid-column: 1/-1;
+  color: var(--muted);
+  font-size: 13px;
+}
+.trade-prices b {
+  white-space: nowrap;
+  color: var(--ink);
+}
+.bid-controls {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
+}
+.bid-controls label,
+.bid-controls small {
+  font-size: 12px;
+}
+.bid-controls select {
+  width: auto;
+  padding: 4px;
+}
+.bid-controls .hold-offer {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hold-offer input[type="checkbox"] {
+  width: 16px;
+  min-height: 16px;
+  margin: 0;
+}
+.market-offers li span:last-child {
+  text-align: right;
+}
+
+.cycle-guide {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  padding-top: 3px;
+}
+.cycle-guide p {
+  font-size: 13px;
+  margin: 8px 0;
+}
+.cycle-guide table {
+  min-width: 360px;
+  font-variant-numeric: tabular-nums;
+}
+.cycle-guide td,
+.cycle-guide th {
+  font-size: 12px;
+  padding: 7px 5px;
+}
+.cycle-guide tbody th {
+  white-space: nowrap;
+}
+
+.guide-compare {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.guide-compare select {
+  width: auto;
+}
 </style>
     
     
@@ -1558,8 +1630,12 @@ main > section {
             <details>
               <summary>Horario de ofertas</summary>
               <p>
-                Ofertas a las 05:00 y 17:00 (UTC+1). Cobro inmediato. Cada nueva
-                oferta sustituye a la anterior.
+                Ofertas a las 05:00 y 17:00 (UTC+1). Cobro inmediato. La oferta
+                de las 05:00 dura 24 horas y la de las 17:00 dura 36 horas.
+                Rechaza la vigente antes del siguiente ciclo para recibir otra
+                por ese jugador. Si marcas «Conservar esta oferta para vender»,
+                el simulador cuenta su importe y asume que aceptas antes de que
+                caduque o cierre tu plazo.
               </p>
             </details>
           </article>
@@ -1621,7 +1697,9 @@ main > section {
             <h2>Máximo posible al cierre</h2>
             <p class="note">
               Saldo si vendes cada jugador al mejor precio entre su oferta
-              actual y las que podría recibir antes del plazo.
+              actual y las que podría recibir antes del plazo. Junto a cada
+              precio aparece la ganancia sobre el valor que introdujiste. Buscar
+              ofertas nuevas exige rechazar la vigente.
             </p>
             <div id="maximum"></div>
           </article>
@@ -1814,6 +1892,19 @@ main > section {
     for (let t = nextSlot(now); t < deadline; t += HALF_DAY) slots.push(t);
     return slots;
   }
+  function latestIssue(time) {
+    return nextSlot(time) - HALF_DAY;
+  }
+  function offerExpiry(issued) {
+    const afternoon = new Date(issued).getUTCHours() === 16;
+    return issued + DAY + (afternoon ? HALF_DAY : 0);
+  }
+  function openIssues(now) {
+    const latest = latestIssue(now);
+    return [latest, latest - HALF_DAY, latest - DAY].filter(
+      (t) => offerExpiry(t) > now,
+    );
+  }
   function activeOffer(player, now) {
     return player.offer > 0 && player.offerUntil > now ? player.offer : 0;
   }
@@ -1823,8 +1914,10 @@ main > section {
       Math.round((value * (95 + i)) / 100),
     );
   }
-  function distribution(player, now, slots, strategy, target) {
+  function distribution(player, now, slots, strategy, target, jointSuccess) {
     const today = activeOffer(player, now);
+    // Reserving the current bid commits this simulation to selling it before expiry.
+    if (today && player.reserveOffer) slots = [];
     const grids = slots.map((t) =>
       offers(
         Math.max(
@@ -1847,10 +1940,12 @@ main > section {
     const accept = [];
     let futureMean = 0,
       futureChance = 0;
+    const successAt = jointSuccess ?? ((price) => Number(price >= target));
     function take(price) {
       if (strategy === "target") {
-        const success = Number(price >= target);
-        if (success !== futureChance) return success > futureChance;
+        const success = successAt(price);
+        if (Math.abs(success - futureChance) > 1e-12)
+          return success > futureChance;
       }
       return price >= futureMean;
     }
@@ -1861,8 +1956,7 @@ main > section {
         11;
       const chance =
         grids[i].reduce(
-          (sum, p, j) =>
-            sum + (choices[j] ? Number(p >= target) : futureChance),
+          (sum, p, j) => sum + (choices[j] ? successAt(p) : futureChance),
           0,
         ) / 11;
       accept[i] = choices;
@@ -1905,6 +1999,12 @@ main > section {
       peakChance,
       sellNow,
       nextThreshold,
+      nextPeak: grids[0]?.at(-1),
+      steps: grids.map((prices, i) => ({
+        time: slots[i],
+        prices,
+        first: accept[i].indexOf(true),
+      })),
     };
   }
   function sample(cdf, uniform) {
@@ -1916,6 +2016,77 @@ main > section {
       else hi = mid;
     }
     return cdf[lo][0];
+  }
+  function tail(cdf, minimum) {
+    let lo = 0,
+      hi = cdf.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (cdf[mid][0] < minimum) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo === cdf.length
+      ? 0
+      : lo === 0
+        ? 1
+        : Math.max(0, 1 - cdf[lo - 1][1]);
+  }
+  // Probability of covering the debt given a specific receipt for one player.
+  // Other players retain their policies. Up to two other distributions are integrated exactly.
+  function coverage(others, ids, target, uniforms) {
+    const ordered = [...others].sort((a, b) => a.cdf.length - b.cdf.length);
+    const low = others.reduce((s, d) => s + d.low, 0);
+    const high = others.reduce((s, d) => s + d.high, 0);
+    let simulated;
+    if (others.length > 2) {
+      const totals = Array.from(uniforms[ids[0]], (_, k) =>
+        others.reduce((s, d, j) => s + sample(d.cdf, uniforms[ids[j]][k]), 0),
+      ).sort((a, b) => a - b);
+      simulated = totals.map((price, i) => [price, (i + 1) / totals.length]);
+    }
+    const memo = new Map();
+    return (price) => {
+      const need = target - price;
+      if (need <= low) return 1;
+      if (need > high) return 0;
+      if (simulated) return tail(simulated, need);
+      if (ordered.length === 1) return tail(ordered[0].cdf, need);
+      if (!memo.has(need)) {
+        let sum = 0,
+          previous = 0;
+        for (const [value, cumulative] of ordered[0].cdf) {
+          sum += (cumulative - previous) * tail(ordered[1].cdf, need - value);
+          previous = cumulative;
+        }
+        memo.set(need, Math.max(0, Math.min(1, sum)));
+      }
+      return memo.get(need);
+    };
+  }
+  function cycleGuide(decision, successAt) {
+    let later = successAt(0);
+    const rows = new Array(decision.steps.length);
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const { time, prices, first } = decision.steps[i];
+      const price = first < 0 ? null : prices[first];
+      rows[i] = {
+        time,
+        price,
+        premium: first < 0 ? null : first - 5,
+        accept: price === null ? null : successAt(price),
+        wait: later,
+        prices,
+        chances: prices.map(successAt),
+        safePrice: prices.find((p) => successAt(p) >= 0.9) ?? null,
+      };
+      later =
+        prices.reduce(
+          (sum, p, j) =>
+            sum + (first >= 0 && j >= first ? successAt(p) : rows[i].wait),
+          0,
+        ) / prices.length;
+    }
+    return { rows, rejectNow: later };
   }
   function market(state, now = Date.now()) {
     const slots = slotsUntil(now, state.deadline);
@@ -2013,35 +2184,49 @@ main > section {
       if (!b) return true;
       if (a.chance >= threshold !== b.chance >= threshold)
         return a.chance >= threshold;
-      if (a.chance < threshold && a.chance !== b.chance)
+      if (a.chance < threshold && Math.abs(a.chance - b.chance) > 1e-12)
         return a.chance > b.chance;
       return (
         a.gain > b.gain || (a.gain === b.gain && a.ids.length < b.ids.length)
       );
     }
-    for (const option of shortlist) {
-      for (const strategy of ["gain", "target"]) {
-        const ds = option.ids.map((i) =>
-          strategy === "gain"
-            ? policies[i]
-            : distribution(
-                players[i],
-                now,
-                slots,
-                strategy,
-                Math.ceil((target * players[i].value) / option.totalValue),
-              ),
+    function evaluate(option, ds) {
+      const mean = ds.reduce((s, d) => s + d.mean, 0);
+      let chance = 0;
+      if (ds.reduce((s, d) => s + d.low, 0) >= target) chance = 1;
+      else if (
+        ds.length <= 3 &&
+        (ds.length < 3 ||
+          ds
+            .map((d) => d.cdf.length)
+            .sort((a, b) => a - b)
+            .slice(0, 2)
+            .reduce((a, b) => a * b, 1) <= 20000)
+      ) {
+        const atPrice = coverage(
+          ds.slice(1),
+          option.ids.slice(1),
+          target,
+          uniforms,
         );
-        const mean = ds.reduce((s, d) => s + d.mean, 0);
-        let chance = 0;
-        if (ds.reduce((s, d) => s + d.low, 0) >= target) chance = 1;
-        else if (ds.length === 1) {
-          for (const [price, cumulative] of ds[0].cdf) {
-            if (price >= target) break;
-            chance = cumulative;
-          }
-          chance = 1 - chance;
-        } else if (ds.reduce((s, d) => s + d.high, 0) >= target) {
+        let previous = 0;
+        for (const [price, cumulative] of ds[0].cdf) {
+          chance += (cumulative - previous) * atPrice(price);
+          previous = cumulative;
+        }
+      } else if (ds.reduce((s, d) => s + d.high, 0) >= target) {
+        const ceiling = ds.reduce((s, d) => s + d.high, 0);
+        // If even one sub-maximum sale misses the target, the exact joint
+        // probability is the product of the individual top-price masses.
+        const needsAllHigh = ds.every(
+          (d) => !d.cdf.at(-2) || ceiling - d.high + d.cdf.at(-2)[0] < target,
+        );
+        if (needsAllHigh) {
+          chance = ds.reduce(
+            (product, d) => product * (1 - (d.cdf.at(-2)?.[1] ?? 0)),
+            1,
+          );
+        } else {
           let hits = 0;
           for (let k = 0; k < trials; k++) {
             let amount = 0;
@@ -2052,15 +2237,90 @@ main > section {
           }
           chance = hits / trials;
         }
-        const plan = {
-          ids: option.ids,
-          decisions: ds,
-          chance,
-          gain: mean - option.totalValue,
-          expected: balance + mean,
-        };
-        if (better(plan, best)) best = plan;
       }
+      return {
+        ids: option.ids,
+        decisions: ds,
+        chance: Math.min(1, Math.max(0, chance)),
+        gain: mean - option.totalValue,
+        expected: balance + mean,
+      };
+    }
+    const peakPolicies = new Map();
+    for (const option of shortlist) {
+      let localBest = null;
+      for (const strategy of ["gain", "target", "peak"]) {
+        const ds = option.ids.map((i) => {
+          if (strategy === "gain") return policies[i];
+          if (strategy === "peak") {
+            if (!peakPolicies.has(i))
+              peakPolicies.set(
+                i,
+                distribution(
+                  players[i],
+                  now,
+                  slots,
+                  "target",
+                  policies[i].peak,
+                ),
+              );
+            return peakPolicies.get(i);
+          }
+          return distribution(
+            players[i],
+            now,
+            slots,
+            "target",
+            Math.ceil((target * players[i].value) / option.totalValue),
+          );
+        });
+        const plan = evaluate(option, ds);
+        if (better(plan, localBest)) localBest = plan;
+      }
+      if (players.length <= 3 && option.ids.length > 1) {
+        // Refine each threshold against the proceeds of the other planned sales.
+        for (let pass = 0; pass < 2; pass++) {
+          let changed = false;
+          for (let j = 0; j < option.ids.length; j++) {
+            const ds = [...localBest.decisions],
+              ids = option.ids;
+            const atPrice = coverage(
+              ds.filter((_, k) => k !== j),
+              ids.filter((_, k) => k !== j),
+              target,
+              uniforms,
+            );
+            ds[j] = distribution(
+              players[ids[j]],
+              now,
+              slots,
+              "target",
+              0,
+              atPrice,
+            );
+            const candidate = evaluate(option, ds);
+            if (better(candidate, localBest)) {
+              localBest = candidate;
+              changed = true;
+            }
+          }
+          if (!changed) break;
+        }
+      }
+      if (better(localBest, best)) best = localBest;
+    }
+    if (best) {
+      best.guides = best.ids.map((id, j) => {
+        const atPrice = coverage(
+          best.decisions.filter((_, k) => k !== j),
+          best.ids.filter((_, k) => k !== j),
+          target,
+          uniforms,
+        );
+        const guide = cycleGuide(best.decisions[j], atPrice);
+        const bid = activeOffer(players[id], now);
+        return { ...guide, acceptNow: bid ? atPrice(bid) : null };
+      });
     }
     return {
       balance,
@@ -2077,6 +2337,9 @@ main > section {
     rules,
     roundIncome,
     nextSlot,
+    latestIssue,
+    openIssues,
+    offerExpiry,
     deadlineFromCount,
     slotsUntil,
     activeOffer,
@@ -3158,6 +3421,18 @@ main > section {
     maximumFractionDigits: 0,
   });
   const euro = (n) => fmt.format(Math.round(n)) + " €";
+  function marginLabel(amount) {
+    const n = Math.round(amount);
+    const tone = n > 0 ? "gain" : n < 0 ? "loss" : "even";
+    return (
+      '<b class="trade-margin ' +
+      tone +
+      '">' +
+      (n > 0 ? "+" : "") +
+      euro(n || 0) +
+      "</b>"
+    );
+  }
   const pct = (n) =>
     n > 0 && n < 0.001
       ? "<0,1 %"
@@ -3217,6 +3492,13 @@ main > section {
       state = stored;
   } catch {
     notice("No se pudo leer el guardado local.");
+  }
+  // Older saves stored the next draw as expiry; it uniquely identifies the issuing cycle.
+  for (const p of state.market.players) {
+    if (p.offer && p.offerUntil && p.offerIssued == null) {
+      p.offerIssued = E.latestIssue(p.offerUntil - 1);
+      p.offerUntil = E.offerExpiry(p.offerIssued);
+    }
   }
   function persist() {
     try {
@@ -3535,6 +3817,26 @@ main > section {
               euro(p.sold) +
               "</strong><button data-undo>Deshacer venta</button></div></div>"
             );
+          const now = Date.now();
+          const hasBid = E.activeOffer(p, now) > 0;
+          const issues = E.openIssues(now);
+          const issued = hasBid
+            ? p.offerIssued
+            : issues.includes(p.offerIssued)
+              ? p.offerIssued
+              : issues[0];
+          const options = issues
+            .map(
+              (t) =>
+                '<option value="' +
+                t +
+                '"' +
+                (t === issued ? " selected" : "") +
+                ">" +
+                hours(t) +
+                "</option>",
+            )
+            .join("");
           function field(key, label, placeholder) {
             const value =
               key === "offer" ? E.activeOffer(p, Date.now()) : p[key];
@@ -3571,7 +3873,14 @@ main > section {
             field("value", "Valor de mercado (€)", "3.000.000", 1) +
             field("daily", "Variación (€/día)", "+60.000") +
             field("offer", "Oferta actual (€)", "Sin oferta", 1) +
-            '</div><div class="actions"><button data-remove>Quitar</button><button data-sell>Registrar venta</button></div></div>'
+            '</div><div class="bid-controls"><label>Ciclo de la oferta <select data-issue>' +
+            options +
+            "</select></label><small data-expiry>" +
+            (hasBid ? "Caduca " + hours(p.offerUntil) : "") +
+            '</small><label class="hold-offer"><input type="checkbox" data-reserve ' +
+            (p.reserveOffer && hasBid ? "checked " : "") +
+            (hasBid ? "" : "disabled") +
+            '> Conservar esta oferta para vender</label></div><div class="actions"><button data-remove>Quitar</button><button data-sell>Registrar venta</button></div></div>'
           );
         })
         .join("") ||
@@ -3593,12 +3902,47 @@ main > section {
     if (!k || !p || !e.target.validity.valid) return;
     const value = k === "name" ? e.target.value : money.read(e.target.value);
     if (value === null && e.target.value !== "") return;
+    const hadBid = E.activeOffer(p, Date.now()) > 0;
     p[k] = value ?? 0;
-    if (k === "offer") p.offerUntil = E.nextSlot(Date.now());
+    if (k === "offer") {
+      if (!hadBid) p.reserveOffer = false;
+      const card = e.target.closest("[data-id]");
+      const issue = card.querySelector("[data-issue]");
+      if (!E.openIssues(Date.now()).includes(Number(issue.value))) {
+        renderPlayers();
+        return;
+      }
+      p.offerIssued = Number(issue.value);
+      p.offerUntil = E.offerExpiry(p.offerIssued);
+      card.querySelector("[data-expiry]").textContent = p.offer
+        ? "Caduca " + hours(p.offerUntil)
+        : "";
+      const reserve = card.querySelector("[data-reserve]");
+      reserve.disabled = !p.offer;
+      if (!p.offer) reserve.checked = p.reserveOffer = false;
+    }
     if (k === "value") p.asOf = Date.now();
     persist();
     schedule();
   };
+  $("players").addEventListener("change", (e) => {
+    const el = e.target;
+    if (!el.matches("[data-issue], [data-reserve]")) return;
+    const p = m.players.find(
+      (x) => x.id === el.closest("[data-id]").dataset.id,
+    );
+    if (el.matches("[data-issue]")) {
+      if (!E.activeOffer(p, Date.now())) {
+        p.offer = 0;
+        p.reserveOffer = false;
+      }
+      p.offerIssued = Number(el.value);
+      p.offerUntil = E.offerExpiry(p.offerIssued);
+    } else p.reserveOffer = el.checked;
+    persist();
+    renderPlayers();
+    renderMarket();
+  });
   $("players").addEventListener("focusout", (event) => {
     const input = event.target,
       field = input.dataset.field;
@@ -3629,7 +3973,8 @@ main > section {
         value,
         daily,
         offer,
-        offerUntil: E.nextSlot(Date.now()),
+        offerIssued: E.latestIssue(Date.now()),
+        offerUntil: E.offerExpiry(E.latestIssue(Date.now())),
       }));
       money.write($("balance"), m.balance);
       money.write($("purchase"), 0);
@@ -3668,6 +4013,16 @@ main > section {
     renderMarket();
     notice("Venta registrada");
   };
+  const guidePremium = new Map();
+  $("decision").addEventListener("change", (e) => {
+    if (!e.target.matches("[data-premium]")) return;
+    const id = e.target.closest("[data-guide]").dataset.guide;
+    guidePremium.set(id, e.target.value);
+    renderMarket();
+    $("decision")
+      .querySelector('[data-guide="' + CSS.escape(id) + '"] [data-premium]')
+      ?.focus({ preventScroll: true });
+  });
   function renderMarket() {
     dateDefault();
     const now = Date.now(),
@@ -3682,20 +4037,100 @@ main > section {
     $("cash").classList.toggle("negative", a.balance < 0);
     $("horizon").textContent =
       a.slots.length +
-      " ofertas futuras" +
+      " ciclos disponibles" +
       (a.slots.length ? " · Próxima " + hours(a.slots[0]) : "");
     $("count-label").hidden = m.clockMode !== "count";
     $("date-label").hidden = m.clockMode !== "date";
     $("date-help").textContent =
-      "Mister enviará " +
+      "Quedan " +
       a.slots.length +
-      " ofertas antes de esa hora." +
+      " ciclos antes de esa hora." +
       (a.slots.length ? " Última: " + hours(a.slots.at(-1)) + "." : "");
     radios("clockMode", m.clockMode);
     if (document.activeElement !== $("count"))
       $("count").value = a.slots.length;
     if (document.activeElement !== $("deadline"))
       $("deadline").value = localDate(Math.ceil(m.deadline / 60000) * 60000);
+    const openGuides = new Set(
+      Array.from(
+        $("decision").querySelectorAll("details[open][data-guide]"),
+        (el) => el.dataset.guide,
+      ),
+    );
+    function guideTable(player, guide) {
+      if (!guide.rows.length) return "";
+      const selected = guidePremium.get(player.id) ?? "";
+      const options = Array.from(
+        { length: 11 },
+        (_, i) =>
+          '<option value="' +
+          i +
+          '"' +
+          (selected === String(i) ? " selected" : "") +
+          ">" +
+          (i > 5 ? "+" : "") +
+          (i - 5) +
+          " %</option>",
+      ).join("");
+      const compare =
+        '<label class="guide-compare">Comparar venta <select data-premium><option value="">Al mínimo del plan</option>' +
+        options +
+        "</select></label>";
+      const rows = guide.rows
+        .map((r, k) => {
+          const premium = r.premium > 0 ? "+" + r.premium : r.premium;
+          const limit =
+            r.price === null
+              ? "Rechazar"
+              : euro(r.price) + " (" + premium + " %)";
+          return (
+            "<tr><th scope='row'>" +
+            (k + 1) +
+            " · " +
+            hours(r.time) +
+            "</th><td>" +
+            limit +
+            "</td><td>" +
+            (selected === ""
+              ? r.accept === null
+                ? "—"
+                : pct(r.accept)
+              : euro(r.prices[Number(selected)]) +
+                " · " +
+                pct(r.chances[Number(selected)])) +
+            "</td><td>" +
+            pct(r.wait) +
+            "</td><td>" +
+            (r.safePrice === null ? "Fuera de rango" : euro(r.safePrice)) +
+            "</td></tr>"
+          );
+        })
+        .join("");
+      const current =
+        guide.acceptNow === null
+          ? ""
+          : "<p>Con la oferta vigente, vender da " +
+            pct(guide.acceptNow) +
+            " de acabar en positivo. Rechazarla y seguir el plan da " +
+            pct(guide.rejectNow) +
+            ".</p>";
+      return (
+        '<details class="cycle-guide" data-guide="' +
+        escape(player.id) +
+        '"' +
+        (openGuides.has(player.id) ? " open" : "") +
+        "><summary>Cuándo vender · " +
+        guide.rows.length +
+        (guide.rows.length === 1 ? " ciclo" : " ciclos") +
+        "</summary>" +
+        current +
+        "<p>Los porcentajes miden si cubres toda la deuda siguiendo el plan con los demás jugadores. Puedes probar otra oferta del mismo ciclo. En el último ciclo, vender permite recuperar saldo aunque ya sea imposible cubrir la deuda.</p>" +
+        compare +
+        '<div class="table-scroll" tabindex="0" aria-label="Plan de venta por ciclo"><table><thead><tr><th>Ciclo</th><th>Vender desde</th><th>Éxito al vender</th><th>Éxito al rechazar</th><th>Precio para 90 %</th></tr></thead><tbody>' +
+        rows +
+        "</tbody></table></div></details>"
+      );
+    }
     if (a.balance > 0)
       $("decision").innerHTML =
         '<p class="result">Ya estás en positivo</p><p class="note">Puedes conservar los jugadores.</p>';
@@ -3713,16 +4148,20 @@ main > section {
         .map((i, j) => {
           const d = b.decisions[j];
           const player = a.players[i];
-          const margin = Math.round(d.mean - player.value);
-          const signedMargin = (margin > 0 ? "+" : "") + euro(margin || 0);
-          const tone = margin > 0 ? "gain" : margin < 0 ? "loss" : "even";
-          const label = d.sellNow ? "Vender ahora" : "Esperar";
+
+          const label = d.sellNow
+            ? player.reserveOffer
+              ? "Oferta reservada"
+              : "Vender ahora"
+            : "Esperar";
           let action;
           if (d.sellNow) {
             action =
               "Acepta los " +
               euro(E.activeOffer(player, now)) +
-              " disponibles ahora.";
+              " antes de " +
+              hours(Math.min(player.offerUntil, m.deadline)) +
+              ".";
           } else if (a.slots.length === 1) {
             action =
               "En el último ciclo (" +
@@ -3734,24 +4173,47 @@ main > section {
               hours(a.slots[0]) +
               "), vende si te ofrecen " +
               euro(d.nextThreshold) +
-              " o más. Si te ofrecen menos, espera.";
+              " o más (" +
+              (d.steps[0].first > 5 ? "+" : "") +
+              (d.steps[0].first - 5) +
+              " %). Si te ofrecen menos, recházala para recibir otra.";
           } else {
-            action = "Deja pasar el siguiente ciclo y espera al posterior.";
+            action =
+              "En el próximo ciclo, incluso la mejor oferta prevista (" +
+              euro(d.nextPeak) +
+              ") queda por debajo del precio que compensa aceptar. Recházala para optar a los ciclos posteriores.";
           }
+          if (!d.sellNow && d.nextThreshold === undefined && d.steps.length) {
+            const firstSale = b.guides[j].rows.find((r) => r.price !== null);
+            if (firstSale)
+              action +=
+                " Primera oportunidad de venta según el plan: " +
+                hours(firstSale.time) +
+                ", desde " +
+                euro(firstSale.price) +
+                ".";
+          }
+          if (!d.sellNow && E.activeOffer(player, now))
+            action =
+              "Rechaza la oferta vigente antes del próximo ciclo. " + action;
           return (
             '<li class="trade-action ' +
             (d.sellNow ? "sell" : "wait") +
             '"><strong>' +
             name(i) +
-            '</strong><b class="trade-margin ' +
-            tone +
-            '">' +
-            signedMargin +
-            '</b><div class="trade-instruction"><span>' +
+            "</strong>" +
+            marginLabel(d.mean - player.value) +
+            '<div class="trade-prices">Mercado <b>' +
+            euro(player.value) +
+            "</b> · Venta esperada <b>" +
+            euro(d.mean) +
+            '</b></div><div class="trade-instruction"><span>' +
             label +
             "</span> " +
             action +
-            "</div></li>"
+            "</div>" +
+            guideTable(player, b.guides[j]) +
+            "</li>"
           );
         })
         .join("");
@@ -3776,9 +4238,11 @@ main > section {
           (i) =>
             "<li><span>" +
             name(i) +
-            "</span><b>" +
+            "</span><span>" +
             euro(prices[i]) +
-            "</b></li>",
+            " · " +
+            marginLabel(prices[i] - a.players[i].value) +
+            "</span></li>",
         );
       return items.length
         ? '<ul class="market-offers">' + items.join("") + "</ul>"
@@ -3804,7 +4268,10 @@ main > section {
         "</p>";
     }
     const peaks = a.policies.map((p) => p.peak);
-    const hasSale = peaks.some((v) => v > 0);
+    const saleIds = peaks.flatMap((price, i) => (price > 0 ? [i] : []));
+    const saleValue = saleIds.reduce((sum, i) => sum + a.players[i].value, 0);
+    const maxReceipts = saleIds.reduce((sum, i) => sum + peaks[i], 0);
+    const hasSale = saleIds.length > 0;
     $("maximum").innerHTML =
       '<p class="result">' +
       euro(a.max) +
@@ -3813,10 +4280,12 @@ main > section {
         ? '<p class="note">Probabilidad de alcanzar ese saldo: ' +
           pct(a.peakChance) +
           "</p>" +
-          saleList(
-            peaks,
-            peaks.map((_, i) => i),
-          )
+          saleList(peaks, saleIds) +
+          '<p class="note">Ventas máximas ' +
+          euro(maxReceipts) +
+          " · Ganancia sobre el mercado " +
+          marginLabel(maxReceipts - saleValue) +
+          "</p>"
         : '<p class="note">' +
           (a.players.length
             ? "Sin ofertas vigentes ni ciclos con un precio de venta positivo."
