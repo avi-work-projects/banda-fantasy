@@ -619,20 +619,6 @@ input[data-money] {
 .table-scroll {
   overflow-x: auto;
 }
-#league-table td {
-  font-weight: 450;
-  text-align: right;
-}
-#league-table td:nth-child(2),
-#league-table th:nth-child(2) {
-  text-align: left;
-}
-#league-table td:last-child {
-  font-weight: 720;
-}
-#league-table td:first-child {
-  text-align: left;
-}
 #league-table .outside {
   color: var(--muted);
 }
@@ -883,71 +869,81 @@ input.positive:not([type="radio"]) {
   border-color: #133a2e;
   color: white;
 }
-#league-table td {
-  white-space: nowrap;
-}
-#league-table th {
-  white-space: normal;
-  text-align: center;
-  line-height: 1.25;
-}
-#chart-kind {
-  max-width: 100%;
-}
+#chart-kind { max-width: 100%; }
 #league-table {
   overscroll-behavior-x: contain;
 }
 #league-table table {
   table-layout: fixed;
-  min-width: 53rem;
+  min-width: 48rem;
 }
-#league-table th:first-child {
-  width: 3.5rem;
+#league-table :is(th, td) {
+  padding: .55rem .25rem;
+  text-align: center;
+  line-height: 1.25;
 }
-#league-table th:nth-child(2) {
-  width: 6rem;
+#league-table td {
+  white-space: nowrap;
+  font-weight: 450;
 }
-#league-table th:nth-child(8) {
-  width: 8.5rem;
-}
-#league-table :is(th, td):is(:first-child, :nth-child(2)) {
+#league-table th:first-child { width: 7rem; }
+#league-table th:nth-child(2) { width: 4.1rem; }
+#league-table th:nth-child(3) { width: 4.2rem; }
+#league-table th:nth-child(4) { width: 2.8rem; }
+#league-table th:nth-child(5) { width: 4.1rem; }
+#league-table th:nth-child(7) { width: 8rem; }
+#league-table td:nth-child(7) { white-space: normal; }
+#league-table td:nth-child(5) { font-weight: 700; }
+#league-table :is(th, td):first-child {
   position: sticky;
   left: 0;
   z-index: 1;
   background: var(--card);
   text-align: left;
-}
-#league-table :is(th, td):nth-child(2) {
-  left: 3.5rem;
-  white-space: normal;
-  overflow-wrap: anywhere;
   box-shadow: inset -1px 0 var(--line);
 }
-#league-table thead th:is(:first-child, :nth-child(2)) {
-  background: #f6f8f7;
-}
-#league-table tbody td:nth-child(8) {
+#league-table thead th:first-child { background: #f6f8f7; }
+.standings-team {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .3rem;
+  align-items: baseline;
   white-space: normal;
+  overflow-wrap: anywhere;
 }
-#league-table td:not(:first-child, :nth-child(2)) {
-  text-align: center;
+.standings-place {
+  color: var(--muted);
+  font-size: .82em;
+  font-weight: 650;
 }
-.standings-swipe {
-  display: none;
+.standings-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: .65rem;
 }
+.standings-tools small { font-size: .85rem; }
+.standings-swipe { display: none; }
 @media (max-width: 940px) {
   .standings-swipe {
     display: block;
     color: var(--muted);
-    margin: 0 0 6px;
+    margin-bottom: 5px;
   }
-  #league-table th {
-    font-size: 13px;
-  }
-  #league-table td {
-    font-size: 14px;
-    padding-block: 10px;
-  }
+}
+@media (max-width: 600px) {
+  #paralela article:has(#league-table) { margin-inline: -10px; }
+  #league-table { margin-inline: -8px; }
+  #league-table th { font-size: .85rem; }
+  #league-table td { font-size: .92rem; }
+  #league-table th:first-child { width: 6.4rem; }
+}
+@media (max-width: 350px) {
+  #league-table th:first-child { width: 5.7rem; }
+  #league-table th:nth-child(2), #league-table th:nth-child(5) { width: 3.8rem; }
+  #league-table th:nth-child(3) { width: 4rem; }
+  #league-table th:nth-child(4) { width: 2.6rem; }
 }
 main > section {
   scroll-margin-top: 86px;
@@ -967,7 +963,7 @@ main > section {
 }
 #league-table td[data-rank] {
   position: relative;
-  padding-inline: 22px;
+  padding-inline: .95rem;
   text-align: center;
 }
 #league-table td[data-rank]::before {
@@ -1288,6 +1284,11 @@ main > section {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.forecast-stats .field {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
 @container (max-width: 18.5rem) {
   .forecast-stats {
     grid-template-columns: 1fr;
@@ -1397,6 +1398,26 @@ main > section {
 .guide-compare select {
   width: auto;
 }
+
+#mercado .pair, .player-grid {
+  align-items: end;
+}
+#mercado .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#mercado #deadline { max-width: 100%; min-width: 0; }
+#mercado .player + .player {
+  margin-top: .65rem;
+  border-top: 2px solid var(--line);
+}
+.trade-prices, .trade-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .6rem;
+}
+.trade-prices b, .trade-prices small { display: block; }
+.trade-prices small, .trade-totals small { font-size: .85rem; }
+.trade-prices b { font-size: 1rem; }
+.trade-prices > :last-child, .trade-totals > :last-child { text-align: right; }
+.bid-controls { margin-bottom: .6rem; }
 </style>
     
     
@@ -1470,7 +1491,7 @@ main > section {
                 </div>
               </div>
               <div class="field">
-                <label for="ideal">Jugadores en once ideal</label>
+                <label for="ideal">En el once ideal</label>
                 <div class="stepper">
                   <button
                     data-step="ideal"
@@ -1575,7 +1596,7 @@ main > section {
             <i></i><b class="formation"></b>
           </div>
           <div class="hero-content">
-            <span>Saldo tras el fichaje y las ventas registradas</span
+            <span>Saldo tras operaciones</span
             ><output id="cash"></output>
             <div class="hero-detail" id="horizon"></div>
           </div>
@@ -1585,7 +1606,7 @@ main > section {
             <h2>Tu operación</h2>
             <div class="pair">
               <label
-                >Saldo inicial (€)<input
+                >Saldo antes de ventas (€)<input
                   id="balance"
                   type="text"
                   data-money
@@ -1599,10 +1620,6 @@ main > section {
                   inputmode="numeric"
               /></label>
             </div>
-            <p class="note">
-              Usa el saldo anterior a las ventas que registres aquí. Si Mister
-              ya descontó el fichaje, deja su importe en cero.
-            </p>
             <fieldset>
               <legend>Próximas ofertas</legend>
               <div class="switch">
@@ -1622,18 +1639,19 @@ main > section {
                 min="0"
                 max="60" /></label
             ><label id="date-label"
-              >Necesito estar en positivo el… (hora local)<input
+              >Límite para estar en positivo (hora local)<input
                 id="deadline"
                 type="datetime-local"
                 aria-describedby="date-help" /><small id="date-help"></small
             ></label>
             <details>
-              <summary>Horario de ofertas</summary>
+              <summary>Reglas de la operación</summary>
+              <p>Usa el saldo anterior a las ventas registradas. Si Mister ya descontó el fichaje, deja su importe en cero.</p>
               <p>
                 Ofertas a las 05:00 y 17:00 (UTC+1). Cobro inmediato. La oferta
                 de las 05:00 dura 24 horas y la de las 17:00 dura 36 horas.
                 Rechaza la vigente antes del siguiente ciclo para recibir otra
-                por ese jugador. Si marcas «Conservar esta oferta para vender»,
+                por ese jugador. Si marcas «Reservar esta oferta»,
                 el simulador cuenta su importe y asume que aceptas antes de que
                 caduque o cierre tu plazo.
               </p>
@@ -1644,18 +1662,12 @@ main > section {
               <h2>Jugadores en venta</h2>
               <button id="add">＋ Añadir jugador</button>
             </div>
-            <p class="note">
-              Introduce el valor de cada jugador y su oferta vigente, si la
-              tienes. Si esperas una subida o bajada, añade la variación en
-              euros por día.
-            </p>
             <div id="players"></div>
           </article>
         </div>
         <article id="decision-panel">
           <div class="panel-title">
             <h2>Jugada recomendada</h2>
-            <span class="symbol" aria-hidden="true">↗</span>
           </div>
           <div id="decision" aria-live="polite"></div>
           <details>
@@ -1686,21 +1698,11 @@ main > section {
         </article>
         <div class="layout equal">
           <article>
-            <h2>Quedar en positivo hoy</h2>
-            <p class="note">
-              Saldo si aceptas ahora las ofertas vigentes. Se priorizan menos
-              ventas y, en caso de empate, conservar más valor de plantilla.
-            </p>
+            <h2>Con las ofertas de hoy</h2>
             <div id="safe"></div>
           </article>
           <article>
             <h2>Máximo posible al cierre</h2>
-            <p class="note">
-              Saldo si vendes cada jugador al mejor precio entre su oferta
-              actual y las que podría recibir antes del plazo. Junto a cada
-              precio aparece la ganancia sobre el valor que introdujiste. Buscar
-              ofertas nuevas exige rechazar la vigente.
-            </p>
             <div id="maximum"></div>
           </article>
         </div>
@@ -1730,6 +1732,13 @@ main > section {
               cierre</label
             >
           </div>
+          <div class="standings-tools">
+            <label class="file-button">Importar nombres<input
+              id="alias-file" type="file" accept=".json,application/json"
+              aria-label="Importar nombres de equipos desde un archivo JSON"
+            /></label>
+            <small id="league-status" role="status"></small>
+          </div>
           <label class="tie-control"
             >Empates de jornada
             <select id="league-ties">
@@ -1738,7 +1747,7 @@ main > section {
             </select></label
           >
           <small class="standings-swipe" aria-hidden="true"
-            >Desliza la tabla para ver más columnas →</small
+            >Desliza para ver premios y récords →</small
           >
           <div
             id="league-table"
@@ -1810,20 +1819,6 @@ main > section {
           <h2>Frecuencia de puestos en Mister</h2>
           <div id="frequency" class="table-scroll"></div>
         </article>
-        <details>
-          <summary>Nombres de los equipos</summary>
-          <label class="file-button"
-            >Configurar alias<input
-              id="alias-file"
-              type="file"
-              accept=".json,application/json"
-          /></label>
-          <p class="note">
-            Se guardan en este dispositivo. Las puntuaciones se actualizan desde
-            la web.
-          </p>
-        </details>
-        <p id="league-status" class="note" role="status"></p>
       </section>
       <p id="feedback" role="status"></p>
     </main>
@@ -3145,7 +3140,6 @@ main > section {
     const rows = table(
       $("league-table"),
       [
-        "Puesto",
         "Equipo",
         "Mister",
         "Paralela",
@@ -3157,7 +3151,6 @@ main > section {
         "Total premios",
       ],
       stats.rows.map((p) => [
-        p.rank ? p.rank + ".º" : "—",
         p.name,
         fmt(p.mister),
         fmt(p.parallel),
@@ -3171,12 +3164,18 @@ main > section {
     );
     stats.rows.forEach((p, i) => {
       const row = rows.rows[i];
+      const team = el("span");
+      team.className = "standings-team";
+      const place = el("span", p.rank ? p.rank + ".º" : "—");
+      place.className = "standings-place";
+      team.append(place, el("span", p.name));
+      row.cells[0].replaceChildren(team);
       if (!p.eligible) row.classList.add("outside");
       for (const [col, prop] of [
-        [2, "mister"],
-        [3, "parallel"],
-        [5, "total"],
-        [7, "peak"],
+        [1, "mister"],
+        [2, "parallel"],
+        [4, "total"],
+        [6, "peak"],
       ]) {
         const rank = 1 + stats.rows.filter((v) => v[prop] > p[prop]).length;
         if (rank <= 5) {
@@ -3392,7 +3391,7 @@ main > section {
       if (f.size > 20000) throw Error("Archivo demasiado grande.");
       live.aliases(JSON.parse(await f.text()));
       draw();
-      msg("Alias configurados.");
+      msg("Nombres guardados en este dispositivo.");
     } catch (err) {
       msg(err.message);
     } finally {
@@ -3870,21 +3869,22 @@ main > section {
             id +
             '"><div class="player-grid">' +
             field("name", "Nombre", "Jugador " + (i + 1)) +
-            field("value", "Valor de mercado (€)", "3.000.000", 1) +
+            field("value", "Valor de mercado (€)", "3.000.000") +
             field("daily", "Variación (€/día)", "+60.000") +
-            field("offer", "Oferta actual (€)", "Sin oferta", 1) +
-            '</div><div class="bid-controls"><label>Ciclo de la oferta <select data-issue>' +
+            field("offer", "Oferta actual (€)", "Sin oferta") +
+            '</div><div class="bid-controls"' + (hasBid ? "" : " hidden") +
+            '><label>Oferta recibida <select data-issue>' +
             options +
             "</select></label><small data-expiry>" +
             (hasBid ? "Caduca " + hours(p.offerUntil) : "") +
             '</small><label class="hold-offer"><input type="checkbox" data-reserve ' +
             (p.reserveOffer && hasBid ? "checked " : "") +
             (hasBid ? "" : "disabled") +
-            '> Conservar esta oferta para vender</label></div><div class="actions"><button data-remove>Quitar</button><button data-sell>Registrar venta</button></div></div>'
+            '> Reservar esta oferta</label></div><div class="actions"><button data-remove>Quitar</button><button data-sell>Registrar venta</button></div></div>'
           );
         })
         .join("") ||
-      '<p class="note">Añade los jugadores que venderías o <button id="demo">prueba un ejemplo</button>.</p>';
+      '<p class="note"><button id="demo">Probar con un ejemplo</button></p>';
     money.shortcuts($("players"));
     $("add").disabled = m.players.filter((p) => !p.sold).length >= 17;
   }
@@ -3907,6 +3907,7 @@ main > section {
     if (k === "offer") {
       if (!hadBid) p.reserveOffer = false;
       const card = e.target.closest("[data-id]");
+      card.querySelector(".bid-controls").hidden = !p.offer;
       const issue = card.querySelector("[data-issue]");
       if (!E.openIssues(Date.now()).includes(Number(issue.value))) {
         renderPlayers();
@@ -4042,10 +4043,7 @@ main > section {
     $("count-label").hidden = m.clockMode !== "count";
     $("date-label").hidden = m.clockMode !== "date";
     $("date-help").textContent =
-      "Quedan " +
-      a.slots.length +
-      " ciclos antes de esa hora." +
-      (a.slots.length ? " Última: " + hours(a.slots.at(-1)) + "." : "");
+      a.slots.length ? "Última oferta · " + hours(a.slots.at(-1)) : "Sin ciclos antes del límite";
     radios("clockMode", m.clockMode);
     if (document.activeElement !== $("count"))
       $("count").value = a.slots.length;
@@ -4136,7 +4134,7 @@ main > section {
         '<p class="result">Ya estás en positivo</p><p class="note">Puedes conservar los jugadores.</p>';
     else if (!a.players.length)
       $("decision").innerHTML =
-        '<p class="note">Introduce un jugador y su valor de mercado para comparar las ventas.</p>';
+        '<p class="note">Añade un jugador con valor de mercado.</p>';
     else if (!a.best)
       $("decision").innerHTML =
         '<p class="result">Faltan ' +
@@ -4156,46 +4154,23 @@ main > section {
             : "Esperar";
           let action;
           if (d.sellNow) {
-            action =
-              "Acepta los " +
-              euro(E.activeOffer(player, now)) +
-              " antes de " +
-              hours(Math.min(player.offerUntil, m.deadline)) +
-              ".";
+            action = euro(E.activeOffer(player, now)) + " antes de " +
+              hours(Math.min(player.offerUntil, m.deadline)) + ".";
           } else if (a.slots.length === 1) {
-            action =
-              "En el último ciclo (" +
-              hours(a.slots[0]) +
-              "), acepta la oferta que llegue.";
+            action = hours(a.slots[0]) + " · Acepta la última oferta.";
           } else if (d.nextThreshold !== undefined) {
-            action =
-              "En el siguiente ciclo (" +
-              hours(a.slots[0]) +
-              "), vende si te ofrecen " +
-              euro(d.nextThreshold) +
-              " o más (" +
-              (d.steps[0].first > 5 ? "+" : "") +
-              (d.steps[0].first - 5) +
-              " %). Si te ofrecen menos, recházala para recibir otra.";
+            const premium = d.steps[0].first - 5;
+            action = hours(a.slots[0]) + " · Vende desde " +
+              euro(d.nextThreshold) + " (" + (premium > 0 ? "+" : "") + premium +
+              " %). Rechaza las inferiores.";
           } else {
-            action =
-              "En el próximo ciclo, incluso la mejor oferta prevista (" +
-              euro(d.nextPeak) +
-              ") queda por debajo del precio que compensa aceptar. Recházala para optar a los ciclos posteriores.";
-          }
-          if (!d.sellNow && d.nextThreshold === undefined && d.steps.length) {
             const firstSale = b.guides[j].rows.find((r) => r.price !== null);
-            if (firstSale)
-              action +=
-                " Primera oportunidad de venta según el plan: " +
-                hours(firstSale.time) +
-                ", desde " +
-                euro(firstSale.price) +
-                ".";
+            action = "Deja pasar el próximo ciclo." + (firstSale
+              ? " " + hours(firstSale.time) + " · Vende desde " + euro(firstSale.price) + "."
+              : "");
           }
           if (!d.sellNow && E.activeOffer(player, now))
-            action =
-              "Rechaza la oferta vigente antes del próximo ciclo. " + action;
+            action = "Rechaza la oferta vigente. " + action;
           return (
             '<li class="trade-action ' +
             (d.sellNow ? "sell" : "wait") +
@@ -4203,11 +4178,11 @@ main > section {
             name(i) +
             "</strong>" +
             marginLabel(d.mean - player.value) +
-            '<div class="trade-prices">Mercado <b>' +
+            '<div class="trade-prices"><div><small>Valor de mercado</small><b>' +
             euro(player.value) +
-            "</b> · Venta esperada <b>" +
+            "</b></div><div><small>Venta esperada</small><b>" +
             euro(d.mean) +
-            '</b></div><div class="trade-instruction"><span>' +
+            '</b></div></div><div class="trade-instruction"><span>' +
             label +
             "</span> " +
             action +
@@ -4263,8 +4238,8 @@ main > section {
         euro(missing) +
         '</p><p class="note">' +
         (offers.some((v) => v > 0)
-          ? "Es lo que falta después de sumar todas tus ofertas vigentes."
-          : "Añade la oferta que te ha hecho Mister a cada jugador que quieras vender hoy.") +
+          ? "Tras aceptar todas las ofertas vigentes."
+          : "Sin ofertas vigentes.") +
         "</p>";
     }
     const peaks = a.policies.map((p) => p.peak);
@@ -4277,7 +4252,7 @@ main > section {
       euro(a.max) +
       "</p>" +
       (hasSale
-        ? '<p class="note">Probabilidad de alcanzar ese saldo: ' +
+        ? '<p class="note">Probabilidad del máximo · ' +
           pct(a.peakChance) +
           "</p>" +
           saleList(peaks, saleIds) +
@@ -4288,8 +4263,8 @@ main > section {
           "</p>"
         : '<p class="note">' +
           (a.players.length
-            ? "Sin ofertas vigentes ni ciclos con un precio de venta positivo."
-            : "Añade un jugador con su valor de mercado para ver su posible venta.") +
+            ? "Sin ofertas disponibles antes del cierre."
+            : "Sin jugadores en venta.") +
           "</p>");
   }
   let lastSlot = E.nextSlot(Date.now());
