@@ -622,12 +622,6 @@ input[data-money] {
 #league-table .outside {
   color: var(--muted);
 }
-#league-bonus {
-  width: auto;
-  min-height: 0;
-  margin: 0;
-  accent-color: var(--forest);
-}
 .file-button {
   position: relative;
   display: inline-block;
@@ -916,21 +910,96 @@ input.positive:not([type="radio"]) {
   font-size: .82em;
   font-weight: 650;
 }
-.standings-tools {
+#league-cut.detail-parts, .hero-detail.detail-parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .8rem;
+}
+.detail-parts > span {
+  display: inline-block;
+  max-width: 100%;
+}
+.detail-parts > span + span {
+  border-inline-start: 1px solid currentColor;
+  padding-inline-start: .8rem;
+}
+.standings-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .7rem 1.2rem;
+  margin: 1.15rem 0 1.05rem;
+}
+.standings-controls label,
+.standings-controls select {
+  font: 600 .9rem/1.25 "Segoe UI", sans-serif;
+}
+.bonus-control {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+#league-bonus {
+  appearance: none;
+  position: relative;
+  width: 2.25rem;
+  height: 1.3rem;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 1px solid #6c7d74;
+  border-radius: 2rem;
+  background: #6c7d74;
+  cursor: pointer;
+}
+#league-bonus::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  left: 2px;
+  width: .9rem;
+  height: .9rem;
+  border-radius: 50%;
+  background: white;
+  transform: translateY(-50%);
+}
+#league-bonus:checked { background: var(--forest); border-color: var(--forest); }
+#league-bonus:checked::after { left: auto; right: 2px; }
+.tie-control { position: relative; }
+.tie-control > span {
+  position: absolute;
+  left: .55rem;
+  top: 0;
+  transform: translateY(-50%);
+  padding-inline: .25rem;
+  background: var(--card);
+  color: var(--muted);
+  pointer-events: none;
+}
+.tie-control select {
+  min-height: 44px;
+  padding: .6rem 1.75rem .4rem .7rem;
+  background-color: var(--card);
+  border-color: var(--line);
+}
+.league-import {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: .5rem;
-  margin-bottom: .65rem;
+  gap: .7rem;
+  margin-block: 1.4rem;
 }
-.standings-tools small { font-size: .85rem; }
-.standings-swipe { display: none; }
-@media (max-width: 940px) {
-  .standings-swipe {
-    display: block;
-    color: var(--muted);
-    margin-bottom: 5px;
-  }
+.league-import .file-button { color: var(--muted); }
+#alias-error { color: #962e2e; }
+#alias-error:empty { display: none; }
+#rows tr { background: transparent; }
+#rows tr.base-row {
+  background: #ddf5e6;
+  box-shadow: inset 3px 0 var(--forest);
+  font-weight: 700;
 }
 @media (max-width: 600px) {
   #paralela article:has(#league-table) { margin-inline: -10px; }
@@ -940,6 +1009,8 @@ input.positive:not([type="radio"]) {
   #league-table th:first-child { width: 6.4rem; }
 }
 @media (max-width: 350px) {
+  .standings-controls { column-gap: .5rem; }
+  .tie-control select { padding-inline: .55rem; }
   #league-table th:first-child { width: 5.7rem; }
   #league-table th:nth-child(2), #league-table th:nth-child(5) { width: 3.8rem; }
   #league-table th:nth-child(3) { width: 4rem; }
@@ -947,16 +1018,6 @@ input.positive:not([type="radio"]) {
 }
 main > section {
   scroll-margin-top: 86px;
-}
-.tie-control {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
-}
-.tie-control select {
-  width: auto;
-  min-height: 34px;
 }
 #league-table tbody tr:first-child {
   background: transparent;
@@ -1235,11 +1296,11 @@ main > section {
 }
 
 #forecast {
-  padding: 14px 16px;
+  padding: 18px 16px;
   container-type: inline-size;
 }
 #forecast .panel-title {
-  margin-bottom: 8px;
+  margin-bottom: 14px;
 }
 .forecast-week {
   display: flex;
@@ -1260,7 +1321,7 @@ main > section {
   margin: 0;
 }
 #forecast fieldset {
-  margin-block: 10px 6px;
+  margin-block: 16px 10px;
   min-width: 0;
 }
 #forecast .stepper {
@@ -1271,9 +1332,6 @@ main > section {
 }
 #forecast .stepper input {
   padding-inline: 1px;
-}
-#forecast details {
-  margin-top: 8px;
 }
 .visually-hidden {
   position: absolute;
@@ -1455,7 +1513,7 @@ main > section {
           </div>
           <div class="hero-content">
             <span>Ganancia neta estimada</span><output id="net"></output>
-            <div class="hero-detail" id="breakdown"></div>
+            <div class="hero-detail detail-parts" id="breakdown"></div>
           </div>
         </div>
         <div class="layout">
@@ -1491,7 +1549,7 @@ main > section {
                 </div>
               </div>
               <div class="field">
-                <label for="ideal">En el once ideal</label>
+                <label for="ideal">Jugadores once ideal</label>
                 <div class="stepper">
                   <button
                     data-step="ideal"
@@ -1548,13 +1606,6 @@ main > section {
                 aria-describedby="team-equivalent"
               /><small id="team-equivalent"></small>
             </div>
-            <details>
-              <summary>Reglas de la liga</summary>
-              <p>
-                1.500.000 € fijos · 160.000 €/punto · 450.000 € por jugador en
-                el once ideal. Salarios del 5 % de la plantilla al cierre.
-              </p>
-            </details>
           </article>
           <article>
             <div class="panel-title">
@@ -1562,10 +1613,10 @@ main > section {
               <label class="inline"
                 >Margen
                 <select id="margin">
-                  <option value="3">+3 pts</option>
-                  <option value="5">+5 pts</option>
-                  <option value="10">+10 pts</option>
-                  <option value="15">+15 pts</option>
+                  <option value="3">±3 pts</option>
+                  <option value="5">±5 pts</option>
+                  <option value="10">±10 pts</option>
+                  <option value="15">±15 pts</option>
                 </select></label
               >
             </div>
@@ -1598,7 +1649,7 @@ main > section {
           <div class="hero-content">
             <span>Saldo tras operaciones</span
             ><output id="cash"></output>
-            <div class="hero-detail" id="horizon"></div>
+            <div class="hero-detail detail-parts" id="horizon"></div>
           </div>
         </div>
         <div class="layout">
@@ -1718,37 +1769,26 @@ main > section {
           </div>
           <div class="hero-content">
             <span>Líder de la paralela</span><output id="leader-name">—</output>
-            <div class="hero-detail" id="leader-total"></div>
+            <div class="hero-detail detail-parts" id="leader-total"></div>
           </div>
         </div>
         <article>
-          <div class="panel-title">
-            <div>
-              <h2>Clasificación general</h2>
-              <small id="league-cut"></small>
-            </div>
-            <label class="inline"
-              ><input id="league-bonus" type="checkbox" checked /> Bonus de
-              cierre</label
-            >
+          <h2>Clasificación general</h2>
+          <div id="league-cut" class="detail-parts"></div>
+          <small id="league-status" role="status"></small>
+          <div class="standings-controls">
+            <label class="bonus-control">
+              Bonus de cierre
+              <input id="league-bonus" type="checkbox" role="switch" checked />
+            </label>
+            <label class="tie-control">
+              <span>Empates de jornada</span>
+              <select id="league-ties">
+                <option value="media">Repartir puntos</option>
+                <option value="mister">Orden de Mister</option>
+              </select>
+            </label>
           </div>
-          <div class="standings-tools">
-            <label class="file-button">Importar nombres<input
-              id="alias-file" type="file" accept=".json,application/json"
-              aria-label="Importar nombres de equipos desde un archivo JSON"
-            /></label>
-            <small id="league-status" role="status"></small>
-          </div>
-          <label class="tie-control"
-            >Empates de jornada
-            <select id="league-ties">
-              <option value="media">Repartir puntos</option>
-              <option value="mister">Orden de Mister</option>
-            </select></label
-          >
-          <small class="standings-swipe" aria-hidden="true"
-            >Desliza para ver premios y récords →</small
-          >
           <div
             id="league-table"
             role="region"
@@ -1819,6 +1859,13 @@ main > section {
           <h2>Frecuencia de puestos en Mister</h2>
           <div id="frequency" class="table-scroll"></div>
         </article>
+        <footer class="league-import">
+          <label class="file-button">Importar nombres<input
+            id="alias-file" type="file" accept=".json,application/json"
+            aria-label="Importar nombres de equipos desde un archivo JSON"
+          /></label>
+          <small id="alias-error" role="alert"></small>
+        </footer>
       </section>
       <p id="feedback" role="status"></p>
     </main>
@@ -1863,15 +1910,15 @@ main > section {
   const DAY = 86400000;
   const HALF_DAY = DAY / 2;
   function roundIncome(settings) {
-    const { points, ideal, salary, teamValue, mode, margin } = settings;
+    const { points, ideal, salary, teamValue, mode, margin = 5 } = settings;
     const wages =
       mode === "team" ? Math.round(teamValue * rules.wages) : salary;
     const gross = rules.fixed + points * rules.point + ideal * rules.ideal;
     const net = gross - wages;
-    const rows = Array.from({ length: margin + 1 }, (_, i) => ({
-      points: points + i,
-      net: net + i * rules.point,
-    }));
+    const rows = [];
+    for (let offset = -margin; offset <= margin; offset++) {
+      rows.push({ points: points + offset, net: net + offset * rules.point });
+    }
     return { gross, wages, net, rows };
   }
   // Official schedule is expressed in UTC+1. Slots exactly at the deadline are excluded.
@@ -3120,23 +3167,15 @@ main > section {
     $("league-bonus").checked = bonus;
     const stats = BandaStats.analyse(d, bonus, metric),
       last = stats.rounds.at(-1).week;
-    $("league-cut").textContent =
-      stats.rounds.length +
-      " jornadas · Hasta J" +
-      last +
-      (d.updated
-        ? " · Mister " + d.updated.split("-").reverse().join("/")
-        : "");
+    const cut = $("league-cut");
+    cut.replaceChildren(el("span", stats.rounds.length + " jornadas"), el("span", "Hasta J" + last));
+    if (d.updated) cut.append(el("span", "Mister " + d.updated.split("-").reverse().join("/")));
     const leader = stats.rows[0];
     $("leader-name").textContent = stats.rows
       .filter((r) => r.rank === 1)
       .map((r) => r.name)
       .join(" · ");
-    $("leader-total").textContent =
-      fmt(leader.total) +
-      " puntos · J" +
-      last +
-      (bonus ? " · Con bonus de cierre" : " · Sin bonus de cierre");
+    $("leader-total").replaceChildren(el("span", fmt(leader.total) + " puntos"), el("span", "J" + last));
     const rows = table(
       $("league-table"),
       [
@@ -3391,9 +3430,9 @@ main > section {
       if (f.size > 20000) throw Error("Archivo demasiado grande.");
       live.aliases(JSON.parse(await f.text()));
       draw();
-      msg("Nombres guardados en este dispositivo.");
+      $("alias-error").textContent = "";
     } catch (err) {
-      msg(err.message);
+      $("alias-error").textContent = err.message;
     } finally {
       e.target.value = "";
     }
@@ -3555,6 +3594,13 @@ main > section {
     if (view === "paralela") BandaLeagueUI.show();
   }
   window.addEventListener("hashchange", selectView);
+  function detailParts(host, values) {
+    host.replaceChildren(...values.map((text) => {
+      const part = document.createElement("span");
+      part.textContent = text;
+      return part;
+    }));
+  }
   function roundResults() {
     const r = state.round,
       calc = E.roundIncome(r);
@@ -3568,25 +3614,20 @@ main > section {
         next = r[field.id] + Number(button.dataset.delta);
       button.disabled = next < Number(field.min) || next > Number(field.max);
     });
-    $("breakdown").textContent =
-      euro(calc.gross) +
-      " de ingresos   ·   " +
-      euro(calc.wages) +
-      " de salarios";
+    detailParts($("breakdown"), [euro(calc.gross) + " de ingresos", euro(calc.wages) + " de salarios"]);
     $("salary-label").hidden = r.mode !== "salary";
     $("team-label").hidden = r.mode !== "team";
     $("rows").innerHTML = calc.rows
-      .map(
-        (row, i) =>
-          "<tr><td>" +
-          row.points +
-          (i === 0 ? "<small>Base</small>" : "") +
-          "</td><td>" +
-          euro(row.net) +
-          "</td><td>" +
-          (i ? "+" + euro(row.net - calc.net) : "—") +
-          "</td></tr>",
-      )
+      .map((row) => {
+        const base = row.points === r.points;
+        const change = row.net - calc.net;
+        return (
+          (base ? '<tr class="base-row">' : "<tr>") +
+          "<td>" + row.points + (base ? "<small>Base</small>" : "") +
+          "</td><td>" + euro(row.net) +
+          "</td><td>" + (change > 0 ? "+" : "") + euro(change) + "</td></tr>"
+        );
+      })
       .join("");
   }
   function syncRound() {
@@ -4036,10 +4077,9 @@ main > section {
       );
     $("cash").textContent = euro(a.balance);
     $("cash").classList.toggle("negative", a.balance < 0);
-    $("horizon").textContent =
-      a.slots.length +
-      " ciclos disponibles" +
-      (a.slots.length ? " · Próxima " + hours(a.slots[0]) : "");
+    const horizon = [a.slots.length + " ciclos disponibles"];
+    if (a.slots.length) horizon.push("Próxima " + hours(a.slots[0]));
+    detailParts($("horizon"), horizon);
     $("count-label").hidden = m.clockMode !== "count";
     $("date-label").hidden = m.clockMode !== "date";
     $("date-help").textContent =
